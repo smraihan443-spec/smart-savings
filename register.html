@@ -1,0 +1,642 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#061a12">
+<title>SMART SAVINGS | Create Account</title>
+<meta name="description" content="Create your SMART SAVINGS account.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--bg:#061a12;
+--card:rgba(12,39,27,.90);
+--text:#f3fff8;
+--muted:#9ab8a7;
+--green:#16e69a;
+--line:rgba(90,240,170,.22);
+--field:#061b13;
+--shadow:0 25px 80px rgba(0,0,0,.35);
+}
+body.light{
+--bg:#eff8f2;
+--card:rgba(255,255,255,.95);
+--text:#10291c;
+--muted:#648071;
+--line:rgba(0,130,75,.2);
+--field:#f4faf6;
+--shadow:0 25px 70px rgba(0,70,35,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+min-height:100vh;
+background:
+radial-gradient(ellipse at 15% 10%,#00bd7812,transparent 38%),
+radial-gradient(ellipse at 85% 90%,#008c6212,transparent 40%),
+var(--bg);
+color:var(--text);
+font-family:Inter,"Noto Sans Bengali",sans-serif;
+overflow-x:hidden;
+transition:.3s;
+}
+button,input{font-family:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+
+.wrapper{
+position:relative;
+z-index:1;
+max-width:1250px;
+width:100%;
+min-height:100vh;
+margin:auto;
+padding:20px 5%;
+display:flex;
+flex-direction:column;
+}
+.glow{
+position:fixed;
+width:350px;height:350px;
+border-radius:50%;
+filter:blur(110px);
+opacity:.15;
+pointer-events:none;
+}
+.glow.one{background:#00e68a;top:-150px;left:-100px}
+.glow.two{background:#008c62;bottom:-180px;right:-100px}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{
+width:48px;height:48px;
+border-radius:15px;
+background:linear-gradient(145deg,#d8ff54,#00c87d 65%,#007c50);
+display:grid;place-items:center;
+box-shadow:0 8px 28px #00d88a30;
+}
+.logo svg{width:36px;height:36px}
+.brand-name{font-size:18px;font-weight:800;letter-spacing:1px}
+.brand-name span{color:var(--green)}
+.tagline{font-size:9px;color:var(--muted);margin-top:4px}
+
+.header-actions{display:flex;align-items:center;gap:9px}
+.language{
+display:flex;align-items:center;
+padding:4px;border:1px solid var(--line);
+background:var(--card);border-radius:30px;
+}
+.language button{
+border:0;background:transparent;color:var(--muted);
+padding:7px 12px;border-radius:25px;
+font-size:11px;font-weight:700;
+}
+.language button.active{
+background:linear-gradient(135deg,#28f3a5,#08bd78);
+color:#032719;
+}
+.theme-btn{
+width:38px;height:38px;border-radius:50%;
+border:1px solid var(--line);
+background:var(--card);color:var(--text);font-size:17px;
+}
+
+main{
+flex:1;
+display:grid;
+grid-template-columns:1fr 1fr;
+align-items:center;
+gap:70px;
+padding:25px 0;
+}
+
+.intro{padding:10px}
+.intro-badge{
+display:inline-flex;
+align-items:center;
+gap:8px;
+padding:8px 13px;
+border:1px solid var(--line);
+border-radius:30px;
+color:var(--green);
+font-size:11px;
+font-weight:700;
+background:var(--card);
+margin-bottom:22px;
+}
+.intro h1{
+font-size:clamp(35px,4.5vw,58px);
+line-height:1.13;
+letter-spacing:-2px;
+font-weight:800;
+}
+.intro h1 span{color:var(--green)}
+.intro p{
+color:var(--muted);
+font-size:14px;
+line-height:1.9;
+margin-top:15px;
+max-width:430px;
+}
+.benefits{
+display:grid;
+gap:13px;
+margin-top:30px;
+}
+.benefit{
+display:flex;
+align-items:center;
+gap:13px;
+padding:14px 16px;
+border:1px solid var(--line);
+background:var(--card);
+border-radius:14px;
+}
+.benefit-icon{
+width:37px;height:37px;
+display:grid;place-items:center;
+border-radius:11px;
+background:#16e69a15;
+color:var(--green);
+font-size:19px;
+flex-shrink:0;
+}
+.benefit h3{font-size:12px;margin-bottom:4px}
+.benefit p{font-size:10px;margin:0;line-height:1.5}
+
+.register-card{
+width:100%;
+max-width:470px;
+justify-self:end;
+padding:29px 34px;
+border:1px solid var(--line);
+border-radius:25px;
+background:var(--card);
+box-shadow:var(--shadow);
+backdrop-filter:blur(20px);
+}
+.card-logo{
+width:58px;height:58px;
+margin:0 auto 12px;
+display:grid;place-items:center;
+border-radius:50%;
+border:2px solid var(--green);
+background:linear-gradient(145deg,#0b3423,#041b12);
+box-shadow:0 0 25px #00d88a30;
+}
+.card-logo .logo{width:46px;height:46px;border-radius:50%;box-shadow:none}
+.card-logo svg{width:34px;height:34px}
+
+.heading{text-align:center;margin-bottom:20px}
+.heading h2{font-size:27px;font-weight:800;margin-bottom:6px}
+.heading h2 span{color:var(--green)}
+.heading p{font-size:11px;color:var(--muted);line-height:1.7}
+
+.field{margin-bottom:12px}
+.field label{
+display:block;
+font-size:11px;
+font-weight:600;
+margin-bottom:6px;
+}
+.input-box{position:relative}
+.input-box input{
+width:100%;
+height:45px;
+padding:0 42px 0 43px;
+border:1px solid var(--line);
+border-radius:11px;
+outline:none;
+background:var(--field);
+color:var(--text);
+font-size:12px;
+transition:.25s;
+}
+.input-box input:focus{
+border-color:var(--green);
+box-shadow:0 0 0 3px #16e69a17;
+}
+.input-box input::placeholder{color:var(--muted);opacity:.75}
+.input-icon{
+position:absolute;
+left:14px;top:50%;
+transform:translateY(-50%);
+font-size:15px;color:var(--green);
+}
+.show-password{
+position:absolute;
+right:12px;top:50%;
+transform:translateY(-50%);
+border:0;background:none;color:var(--muted);
+font-size:16px;
+}
+.password-hint{
+font-size:9px;color:var(--muted);
+margin-top:5px;
+}
+.submit-btn{
+width:100%;
+height:48px;
+border:0;border-radius:12px;
+background:linear-gradient(110deg,#55f33e,#05d990);
+color:#032719;
+font-size:13px;font-weight:800;
+margin-top:8px;
+box-shadow:0 10px 30px #00d88a20;
+transition:.25s;
+}
+.submit-btn:hover{transform:translateY(-2px)}
+.message{
+display:none;
+padding:11px;
+border-radius:10px;
+font-size:11px;
+line-height:1.7;
+margin-bottom:13px;
+}
+.message.show{
+display:block;
+background:#e7aa2512;
+color:#e9c878;
+border:1px solid #e7aa2540;
+}
+.login-link{
+text-align:center;
+margin-top:18px;
+font-size:11px;
+color:var(--muted);
+}
+.login-link a{color:var(--green);font-weight:700}
+.security{
+text-align:center;
+font-size:10px;
+color:var(--muted);
+margin-top:15px;
+}
+.security span{color:var(--green);margin-right:5px}
+
+footer{
+text-align:center;
+padding:12px 0 5px;
+border-top:1px solid var(--line);
+font-size:10px;
+color:var(--muted);
+}
+footer strong{color:var(--green)}
+
+@media(max-width:900px){
+.wrapper{padding:18px 25px}
+main{gap:30px;grid-template-columns:1fr 1fr}
+.register-card{padding:25px 22px}
+.intro h1{font-size:39px}
+}
+@media(max-width:700px){
+.wrapper{padding:13px 15px}
+.brand{gap:8px}
+.logo{width:42px;height:42px;border-radius:13px}
+.logo svg{width:31px;height:31px}
+.brand-name{font-size:15px}
+.tagline{font-size:8px}
+.header-actions{gap:6px}
+.language button{padding:7px 9px;font-size:10px}
+.theme-btn{width:35px;height:35px}
+main{
+display:flex;
+flex-direction:column;
+justify-content:center;
+gap:13px;
+padding:15px 0;
+}
+.intro{
+width:100%;
+text-align:center;
+padding:0;
+}
+.intro-badge{margin-bottom:9px;font-size:9px;padding:6px 10px}
+.intro h1{font-size:27px;letter-spacing:-1px}
+.intro p{font-size:10px;margin:6px auto 0;line-height:1.6}
+.benefits{display:none}
+.register-card{
+width:100%;
+max-width:420px;
+padding:19px 18px;
+border-radius:19px;
+}
+.card-logo{width:47px;height:47px;margin-bottom:8px}
+.card-logo .logo{width:37px;height:37px}
+.card-logo svg{width:27px;height:27px}
+.heading{margin-bottom:13px}
+.heading h2{font-size:23px}
+.heading p{font-size:10px}
+.field{margin-bottom:9px}
+.field label{font-size:10px;margin-bottom:5px}
+.input-box input{height:41px;font-size:11px}
+.password-hint{font-size:8px}
+.submit-btn{height:43px;font-size:12px}
+.login-link{margin-top:13px;font-size:10px}
+.security{margin-top:10px;font-size:9px}
+footer{font-size:9px;padding:8px 0 3px}
+}
+@media(max-width:700px) and (max-height:760px){
+.wrapper{padding-top:8px;padding-bottom:6px}
+main{padding:8px 0;gap:8px}
+.intro h1{font-size:23px}
+.intro p{font-size:9px}
+.register-card{padding:13px 16px}
+.card-logo{width:39px;height:39px;margin-bottom:5px}
+.card-logo .logo{width:31px;height:31px}
+.card-logo svg{width:23px;height:23px}
+.heading{margin-bottom:8px}
+.heading h2{font-size:20px}
+.field{margin-bottom:7px}
+.input-box input{height:37px}
+.submit-btn{height:39px;margin-top:5px}
+.login-link{margin-top:9px}
+.security{margin-top:7px}
+}
+@media(min-width:1400px){
+.wrapper{padding-left:65px;padding-right:65px}
+main{gap:100px}
+.register-card{padding:35px 40px}
+}
+</style>
+</head>
+
+<body>
+<div class="glow one"></div>
+<div class="glow two"></div>
+
+<div class="wrapper">
+<header>
+<a href="index.html" class="brand">
+<div class="logo">
+<svg viewBox="0 0 100 100" fill="none">
+<path d="M15 76L15 51H28V76H15Z" fill="#073C29"/>
+<path d="M35 76V37H49V76H35Z" fill="#073C29"/>
+<path d="M56 76V20H70V76H56Z" fill="#073C29"/>
+<path d="M11 80C26 87 50 87 73 76C82 72 89 62 91 48" stroke="#073C29" stroke-width="8" stroke-linecap="round"/>
+<path d="M78 47L92 43L95 57" stroke="#073C29" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 83C23 91 43 94 59 90C38 83 27 69 25 55C14 65 9 74 7 83Z" fill="#07884F"/>
+</svg>
+</div>
+<div>
+<div class="brand-name">SMART <span>SAVINGS</span></div>
+<div class="tagline" data-i18n="tagline">আজ সঞ্চয় • আগামীতে সমৃদ্ধি</div>
+</div>
+</a>
+
+<div class="header-actions">
+<div class="language">
+<button id="bnBtn" class="active" type="button">BN</button>
+<button id="enBtn" type="button">EN</button>
+</div>
+<button class="theme-btn" id="themeBtn" type="button">☾</button>
+</div>
+</header>
+
+<main>
+<section class="intro">
+<div class="intro-badge">✦ <span data-i18n="badge">SMART SAVINGS COMMUNITY</span></div>
+<h1 data-i18n="title">আপনার সঞ্চয়ের <span>নতুন যাত্রা</span></h1>
+<p data-i18n="subtitle">একটি স্মার্ট ও সুন্দর ব্যবস্থাপনার মাধ্যমে আপনার সঞ্চয়ের হিসাব রাখুন। আজ থেকেই শুরু হোক আপনার আর্থিক পরিকল্পনা।</p>
+
+<div class="benefits">
+<div class="benefit">
+<div class="benefit-icon">♧</div>
+<div>
+<h3 data-i18n="benefit1">সহজ অ্যাকাউন্ট ব্যবস্থাপনা</h3>
+<p data-i18n="benefit1sub">আপনার সঞ্চয়ের হিসাব থাকবে এক জায়গায়।</p>
+</div>
+</div>
+<div class="benefit">
+<div class="benefit-icon">▣</div>
+<div>
+<h3 data-i18n="benefit2">নিজস্ব সঞ্চয় হিসাব</h3>
+<p data-i18n="benefit2sub">নিজের জমার তথ্য নিজেই দেখতে পারবেন।</p>
+</div>
+</div>
+<div class="benefit">
+<div class="benefit-icon">↗</div>
+<div>
+<h3 data-i18n="benefit3">লক্ষ্যের পথে এগিয়ে যান</h3>
+<p data-i18n="benefit3sub">নিয়মিত সঞ্চয়ে গড়ে তুলুন ভবিষ্যৎ।</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="register-card">
+<div class="card-logo">
+<div class="logo">
+<svg viewBox="0 0 100 100" fill="none">
+<path d="M15 76L15 51H28V76H15Z" fill="#073C29"/>
+<path d="M35 76V37H49V76H35Z" fill="#073C29"/>
+<path d="M56 76V20H70V76H56Z" fill="#073C29"/>
+<path d="M11 80C26 87 50 87 73 76C82 72 89 62 91 48" stroke="#073C29" stroke-width="8" stroke-linecap="round"/>
+<path d="M78 47L92 43L95 57" stroke="#073C29" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 83C23 91 43 94 59 90C38 83 27 69 25 55C14 65 9 74 7 83Z" fill="#07884F"/>
+</svg>
+</div>
+</div>
+
+<div class="heading">
+<h2><span data-i18n="createTitle">অ্যাকাউন্ট</span> <span data-i18n="createTitle2">তৈরি করুন</span></h2>
+<p data-i18n="formSubtitle">SMART SAVINGS-এ নতুন সদস্য হিসেবে যুক্ত হোন</p>
+</div>
+
+<div class="message" id="message"></div>
+
+<form id="registerForm">
+<div class="field">
+<label for="name" data-i18n="nameLabel">আপনার পূর্ণ নাম</label>
+<div class="input-box">
+<span class="input-icon">♙</span>
+<input id="name" type="text" autocomplete="name" placeholder="আপনার নাম লিখুন" required>
+</div>
+</div>
+
+<div class="field">
+<label for="phone" data-i18n="phoneLabel">মোবাইল নম্বর</label>
+<div class="input-box">
+<span class="input-icon">☎</span>
+<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" pattern="01[0-9]{9}" maxlength="11" required>
+</div>
+</div>
+
+<div class="field">
+<label for="email" data-i18n="emailLabel">ইমেইল (ঐচ্ছিক)</label>
+<div class="input-box">
+<span class="input-icon">✉</span>
+<input id="email" type="email" autocomplete="email" placeholder="example@email.com">
+</div>
+</div>
+
+<div class="field">
+<label for="password" data-i18n="passwordLabel">পাসওয়ার্ড</label>
+<div class="input-box">
+<span class="input-icon">♙</span>
+<input id="password" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর" minlength="6" required>
+<button class="show-password" type="button" data-target="password">◉</button>
+</div>
+<div class="password-hint" data-i18n="passwordHint">কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।</div>
+</div>
+
+<div class="field">
+<label for="confirmPassword" data-i18n="confirmLabel">পাসওয়ার্ড নিশ্চিত করুন</label>
+<div class="input-box">
+<span class="input-icon">♙</span>
+<input id="confirmPassword" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড আবার লিখুন" minlength="6" required>
+<button class="show-password" type="button" data-target="confirmPassword">◉</button>
+</div>
+</div>
+
+<button type="submit" class="submit-btn" data-i18n="submit">অ্যাকাউন্ট তৈরি করুন →</button>
+</form>
+
+<div class="login-link">
+<span data-i18n="already">আগে থেকেই অ্যাকাউন্ট আছে?</span>
+<a href="index.html" data-i18n="login">লগইন করুন</a>
+</div>
+
+<div class="security">
+<span>⬡</span>
+<span data-i18n="security">আপনার তথ্যের নিরাপত্তা আমাদের অগ্রাধিকার</span>
+</div>
+</section>
+</main>
+
+<footer>
+© 2026 <strong>SMART SAVINGS</strong> ·
+<span data-i18n="footer">স্মার্ট সঞ্চয় ব্যবস্থাপনা</span> · ♥
+</footer>
+</div>
+
+<script>
+const translations={
+bn:{
+tagline:"আজ সঞ্চয় • আগামীতে সমৃদ্ধি",
+badge:"SMART SAVINGS COMMUNITY",
+title:"আপনার সঞ্চয়ের নতুন যাত্রা",
+subtitle:"একটি স্মার্ট ও সুন্দর ব্যবস্থাপনার মাধ্যমে আপনার সঞ্চয়ের হিসাব রাখুন। আজ থেকেই শুরু হোক আপনার আর্থিক পরিকল্পনা।",
+benefit1:"সহজ অ্যাকাউন্ট ব্যবস্থাপনা",
+benefit1sub:"আপনার সঞ্চয়ের হিসাব থাকবে এক জায়গায়।",
+benefit2:"নিজস্ব সঞ্চয় হিসাব",
+benefit2sub:"নিজের জমার তথ্য নিজেই দেখতে পারবেন।",
+benefit3:"লক্ষ্যের পথে এগিয়ে যান",
+benefit3sub:"নিয়মিত সঞ্চয়ে গড়ে তুলুন ভবিষ্যৎ।",
+createTitle:"অ্যাকাউন্ট",createTitle2:"তৈরি করুন",
+formSubtitle:"SMART SAVINGS-এ নতুন সদস্য হিসেবে যুক্ত হোন",
+nameLabel:"আপনার পূর্ণ নাম",
+phoneLabel:"মোবাইল নম্বর",
+emailLabel:"ইমেইল (ঐচ্ছিক)",
+passwordLabel:"পাসওয়ার্ড",
+passwordHint:"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।",
+confirmLabel:"পাসওয়ার্ড নিশ্চিত করুন",
+submit:"অ্যাকাউন্ট তৈরি করুন →",
+already:"আগে থেকেই অ্যাকাউন্ট আছে?",
+login:"লগইন করুন",
+security:"আপনার তথ্যের নিরাপত্তা আমাদের অগ্রাধিকার",
+footer:"স্মার্ট সঞ্চয় ব্যবস্থাপনা",
+passwordError:"দুটি পাসওয়ার্ড মিলছে না। আবার চেষ্টা করুন।",
+notice:"অ্যাকাউন্ট রেজিস্ট্রেশন চালু করতে Supabase Authentication সংযুক্ত করা বাকি।"
+},
+en:{
+tagline:"Save Today • Prosper Tomorrow",
+badge:"SMART SAVINGS COMMUNITY",
+title:"Your New Savings Journey",
+subtitle:"Manage your savings with a smart and simple system. Start planning your financial future today.",
+benefit1:"Easy Account Management",
+benefit1sub:"Keep your savings records in one place.",
+benefit2:"Personal Savings Records",
+benefit2sub:"View your own deposit information.",
+benefit3:"Move Towards Your Goals",
+benefit3sub:"Build your future through regular savings.",
+createTitle:"Create",createTitle2:"Account",
+formSubtitle:"Join SMART SAVINGS as a new member",
+nameLabel:"Full Name",
+phoneLabel:"Mobile Number",
+emailLabel:"Email (Optional)",
+passwordLabel:"Password",
+passwordHint:"Enter a password with at least 6 characters.",
+confirmLabel:"Confirm Password",
+submit:"Create Account →",
+already:"Already have an account?",
+login:"Login",
+security:"Your information security is our priority",
+footer:"Smart Savings Management",
+passwordError:"The passwords do not match. Please try again.",
+notice:"Supabase Authentication must be connected to enable registration."
+}
+};
+
+let currentLanguage="bn";
+
+function setLanguage(lang){
+currentLanguage=lang;
+document.documentElement.lang=lang;
+document.querySelectorAll("[data-i18n]").forEach(el=>{
+const key=el.dataset.i18n;
+if(translations[lang][key])el.textContent=translations[lang][key];
+});
+document.getElementById("bnBtn").classList.toggle("active",lang==="bn");
+document.getElementById("enBtn").classList.toggle("active",lang==="en");
+document.getElementById("name").placeholder=lang==="bn"?"আপনার নাম লিখুন":"Enter your full name";
+document.getElementById("phone").placeholder=lang==="bn"?"01XXXXXXXXX":"01XXXXXXXXX";
+document.getElementById("email").placeholder="example@email.com";
+document.getElementById("password").placeholder=lang==="bn"?"কমপক্ষে ৬ অক্ষর":"At least 6 characters";
+document.getElementById("confirmPassword").placeholder=lang==="bn"?"পাসওয়ার্ড আবার লিখুন":"Enter password again";
+document.title=lang==="bn"?"SMART SAVINGS | অ্যাকাউন্ট তৈরি":"SMART SAVINGS | Create Account";
+}
+
+document.getElementById("bnBtn").addEventListener("click",()=>setLanguage("bn"));
+document.getElementById("enBtn").addEventListener("click",()=>setLanguage("en"));
+
+const themeBtn=document.getElementById("themeBtn");
+if(localStorage.getItem("smartSavingsTheme")==="light"){
+document.body.classList.add("light");
+themeBtn.textContent="☀";
+}
+themeBtn.addEventListener("click",()=>{
+document.body.classList.toggle("light");
+const light=document.body.classList.contains("light");
+themeBtn.textContent=light?"☀":"☾";
+localStorage.setItem("smartSavingsTheme",light?"light":"dark");
+});
+
+document.querySelectorAll(".show-password").forEach(button=>{
+button.addEventListener("click",()=>{
+const input=document.getElementById(button.dataset.target);
+input.type=input.type==="password"?"text":"password";
+});
+});
+
+const message=document.getElementById("message");
+function showMessage(text){
+message.textContent=text;
+message.classList.add("show");
+}
+
+document.getElementById("registerForm").addEventListener("submit",event=>{
+event.preventDefault();
+
+const password=document.getElementById("password").value;
+const confirm=document.getElementById("confirmPassword").value;
+
+if(password!==confirm){
+showMessage(translations[currentLanguage].passwordError);
+return;
+}
+
+showMessage(translations[currentLanguage].notice);
+});
+</script>
+</body>
+</html>
