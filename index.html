@@ -552,107 +552,334 @@ footer strong{color:var(--green)}
 </footer>
 </div>
 
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const translations={
-bn:{
-tagline:"আজ সঞ্চয় • আগামীতে সমৃদ্ধি",
-slogan:"আজ সঞ্চয় করুন • আগামীকাল এগিয়ে যান",
-secure:"নিরাপদ",secureSub:"বিশ্বস্ত ব্যবস্থাপনা",
-easy:"সহজ ব্যবস্থাপনা",easySub:"সহজ সঞ্চয় হিসাব",
-growth:"উন্নতির পথে",growthSub:"লক্ষ্যের দিকে এগিয়ে যান",
-welcome:"স্বাগতম",back:"ফিরে!",
-loginSub:"আপনার SMART SAVINGS অ্যাকাউন্টে লগইন করুন",
-identityLabel:"মোবাইল নম্বর অথবা ইমেইল",
-identityPlaceholder:"মোবাইল নম্বর / ইমেইল",
-passwordLabel:"পাসওয়ার্ড",
-passwordPlaceholder:"আপনার পাসওয়ার্ড লিখুন",
-remember:"মনে রাখুন",
-forgot:"পাসওয়ার্ড ভুলে গেছেন?",
-loginBtn:"→ লগইন করুন",
-or:"অথবা",
-create:"নতুন অ্যাকাউন্ট তৈরি করুন",
-security:"আপনার তথ্যের নিরাপত্তা আমাদের অগ্রাধিকার",
-footer:"স্মার্ট সঞ্চয় ব্যবস্থাপনা",
-loginNotice:"প্রকৃত লগইন চালু করতে Supabase Authentication সংযুক্ত করা বাকি।",
-forgotNotice:"পাসওয়ার্ড পুনরুদ্ধারের সুবিধা চালু করতে Authentication সংযুক্ত করা বাকি।"
-},
-en:{
-tagline:"Save Today • Prosper Tomorrow",
-slogan:"Save Today • Move Forward Tomorrow",
-secure:"Secure",secureSub:"Trusted Management",
-easy:"Easy Management",easySub:"Simple Savings Records",
-growth:"Grow Forward",growthSub:"Move Towards Your Goals",
-welcome:"Welcome",back:"Back!",
-loginSub:"Login to your SMART SAVINGS account",
-identityLabel:"Mobile Number or Email",
-identityPlaceholder:"Mobile Number / Email",
-passwordLabel:"Password",
-passwordPlaceholder:"Enter your password",
-remember:"Remember Me",
-forgot:"Forgot Password?",
-loginBtn:"→ Login Now",
-or:"OR",
-create:"Create New Account",
-security:"Your information security is our priority",
-footer:"Smart Savings Management",
-loginNotice:"Supabase Authentication must be connected to enable real login.",
-forgotNotice:"Authentication must be connected to enable password recovery."
-}
+const SUPABASE_URL = "https://njcalvkreyfalvjjigkb.supabase.co";
+
+const SUPABASE_KEY = "তোমার দেওয়া sb_publishable Key এখানে বসাও";
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const translations = {
+  bn: {
+    loginNotice: "লগইন করা হচ্ছে...",
+    forgotNotice: "পাসওয়ার্ড রিসেট লিংক পাঠানো হচ্ছে...",
+    invalid: "ইমেইল বা মোবাইল নম্বর সঠিক নয়।",
+    password: "পাসওয়ার্ড সঠিক নয়।",
+    pending: "আপনার অ্যাকাউন্ট এখনো Admin অনুমোদন করেননি।",
+    blocked: "আপনার অ্যাকাউন্ট ব্লক করা হয়েছে। Admin-এর সঙ্গে যোগাযোগ করুন।",
+    success: "লগইন সফল হয়েছে।",
+    noProfile: "আপনার প্রোফাইল পাওয়া যায়নি। Admin-এর সঙ্গে যোগাযোগ করুন।",
+    reset: "পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে।",
+    emailOnly: "পাসওয়ার্ড রিসেট করতে ইমেইল ঠিকানা ব্যবহার করুন।",
+    error: "সমস্যা হয়েছে। আবার চেষ্টা করুন।"
+  },
+  en: {
+    loginNotice: "Logging in...",
+    forgotNotice: "Sending password reset link...",
+    invalid: "Invalid email or mobile number.",
+    password: "Incorrect password.",
+    pending: "Your account is waiting for Admin approval.",
+    blocked: "Your account is blocked. Contact Admin.",
+    success: "Login successful.",
+    noProfile: "Profile not found. Contact Admin.",
+    reset: "Password reset link sent to your email.",
+    emailOnly: "Use your email address for password recovery.",
+    error: "Something went wrong. Please try again."
+  }
 };
 
-let currentLanguage="bn";
+let currentLanguage = "bn";
 
-function setLanguage(lang){
-  currentLanguage=lang;
-  document.documentElement.lang=lang;
-  document.querySelectorAll("[data-i18n]").forEach(element=>{
-    const key=element.dataset.i18n;
-    if(translations[lang][key])element.textContent=translations[lang][key];
+function setLanguage(lang) {
+  currentLanguage = lang;
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const key = element.dataset.i18n;
+
+    if (translations[lang][key]) {
+      element.textContent = translations[lang][key];
+    } else if (window.originalTranslations &&
+               window.originalTranslations[lang][key]) {
+      element.textContent = window.originalTranslations[lang][key];
+    }
   });
-  document.querySelectorAll("[data-placeholder]").forEach(element=>{
-    element.placeholder=translations[lang][element.dataset.placeholder];
+
+  document.querySelectorAll("[data-placeholder]").forEach(element => {
+    const key = element.dataset.placeholder;
+    if (window.originalTranslations[lang][key]) {
+      element.placeholder = window.originalTranslations[lang][key];
+    }
   });
-  document.getElementById("bnBtn").classList.toggle("active",lang==="bn");
-  document.getElementById("enBtn").classList.toggle("active",lang==="en");
-  document.title=lang==="bn"?"SMART SAVINGS | লগইন":"SMART SAVINGS | Secure Login";
+
+  document.getElementById("bnBtn").classList.toggle("active", lang === "bn");
+  document.getElementById("enBtn").classList.toggle("active", lang === "en");
+
+  document.title = lang === "bn"
+    ? "SMART SAVINGS | লগইন"
+    : "SMART SAVINGS | Secure Login";
 }
 
-document.getElementById("bnBtn").addEventListener("click",()=>setLanguage("bn"));
-document.getElementById("enBtn").addEventListener("click",()=>setLanguage("en"));
+// Original interface translations
+window.originalTranslations = {
+  bn: {
+    tagline:"আজ সঞ্চয় • আগামীতে সমৃদ্ধি",
+    slogan:"আজ সঞ্চয় করুন • আগামীকাল এগিয়ে যান",
+    secure:"নিরাপদ",secureSub:"বিশ্বস্ত ব্যবস্থাপনা",
+    easy:"সহজ ব্যবস্থাপনা",easySub:"সহজ সঞ্চয় হিসাব",
+    growth:"উন্নতির পথে",growthSub:"লক্ষ্যের দিকে এগিয়ে যান",
+    welcome:"স্বাগতম",back:"ফিরে!",
+    loginSub:"আপনার SMART SAVINGS অ্যাকাউন্টে লগইন করুন",
+    identityLabel:"মোবাইল নম্বর অথবা ইমেইল",
+    identityPlaceholder:"মোবাইল নম্বর / ইমেইল",
+    passwordLabel:"পাসওয়ার্ড",
+    passwordPlaceholder:"আপনার পাসওয়ার্ড লিখুন",
+    remember:"মনে রাখুন",
+    forgot:"পাসওয়ার্ড ভুলে গেছেন?",
+    loginBtn:"→ লগইন করুন",
+    or:"অথবা",
+    create:"নতুন অ্যাকাউন্ট তৈরি করুন",
+    security:"আপনার তথ্যের নিরাপত্তা আমাদের অগ্রাধিকার",
+    footer:"স্মার্ট সঞ্চয় ব্যবস্থাপনা"
+  },
+  en: {
+    tagline:"Save Today • Prosper Tomorrow",
+    slogan:"Save Today • Move Forward Tomorrow",
+    secure:"Secure",secureSub:"Trusted Management",
+    easy:"Easy Management",easySub:"Simple Savings Records",
+    growth:"Grow Forward",growthSub:"Move Towards Your Goals",
+    welcome:"Welcome",back:"Back!",
+    loginSub:"Login to your SMART SAVINGS account",
+    identityLabel:"Mobile Number or Email",
+    identityPlaceholder:"Mobile Number / Email",
+    passwordLabel:"Password",
+    passwordPlaceholder:"Enter your password",
+    remember:"Remember Me",
+    forgot:"Forgot Password?",
+    loginBtn:"→ Login Now",
+    or:"OR",
+    create:"Create New Account",
+    security:"Your information security is our priority",
+    footer:"Smart Savings Management"
+  }
+};
 
-const themeBtn=document.getElementById("themeBtn");
+document.getElementById("bnBtn").addEventListener("click", () => setLanguage("bn"));
+document.getElementById("enBtn").addEventListener("click", () => setLanguage("en"));
 
-if(localStorage.getItem("smartSavingsTheme")==="light"){
+// Theme
+const themeBtn = document.getElementById("themeBtn");
+
+if (localStorage.getItem("smartSavingsTheme") === "light") {
   document.body.classList.add("light");
-  themeBtn.textContent="☀";
+  themeBtn.textContent = "☀";
 }
-themeBtn.addEventListener("click",()=>{
+
+themeBtn.addEventListener("click", () => {
   document.body.classList.toggle("light");
-  const light=document.body.classList.contains("light");
-  themeBtn.textContent=light?"☀":"☾";
-  localStorage.setItem("smartSavingsTheme",light?"light":"dark");
+  const light = document.body.classList.contains("light");
+  themeBtn.textContent = light ? "☀" : "☾";
+  localStorage.setItem("smartSavingsTheme", light ? "light" : "dark");
 });
 
-document.getElementById("showPassword").addEventListener("click",()=>{
-  const input=document.getElementById("password");
-  input.type=input.type==="password"?"text":"password";
+// Show password
+document.getElementById("showPassword").addEventListener("click", () => {
+  const input = document.getElementById("password");
+  input.type = input.type === "password" ? "text" : "password";
 });
 
-const message=document.getElementById("message");
-function showMessage(text){
-  message.textContent=text;
+// Messages
+const message = document.getElementById("message");
+
+function showMessage(text, type = "error") {
+  message.textContent = text;
   message.classList.add("show");
+  message.style.color = type === "success" ? "#16e69a" : "#e9c878";
+  message.style.borderColor = type === "success" ? "#16e69a55" : "#e7aa2540";
 }
 
-document.getElementById("loginForm").addEventListener("submit",event=>{
+function clearMessage() {
+  message.textContent = "";
+  message.classList.remove("show");
+}
+
+function getBangladeshPhone(number) {
+  let phone = number.replace(/[\s-]/g, "");
+
+  if (/^01[0-9]{9}$/.test(phone)) {
+    return "+88" + phone;
+  }
+
+  if (/^8801[0-9]{9}$/.test(phone)) {
+    return "+" + phone;
+  }
+
+  if (/^\+8801[0-9]{9}$/.test(phone)) {
+    return phone;
+  }
+
+  return null;
+}
+
+// Login
+document.getElementById("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
-  showMessage(translations[currentLanguage].loginNotice);
+  clearMessage();
+
+  const button = document.querySelector(".login-btn");
+  const identity = document.getElementById("identity").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!identity || !password) return;
+
+  button.disabled = true;
+  button.textContent = translations[currentLanguage].loginNotice;
+
+  try {
+    const credentials = { password };
+
+    if (identity.includes("@")) {
+      credentials.email = identity.toLowerCase();
+    } else {
+      const phone = getBangladeshPhone(identity);
+
+      if (!phone) {
+        throw new Error("INVALID_PHONE");
+      }
+
+      credentials.phone = phone;
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword(credentials);
+
+    if (error) throw error;
+
+    const user = data.user;
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id, full_name, role, status")
+      .eq("id", user.id)
+      .single();
+
+    if (profileError || !profile) {
+      await supabase.auth.signOut();
+      throw new Error("NO_PROFILE");
+    }
+
+    if (profile.status === "pending") {
+      await supabase.auth.signOut();
+      throw new Error("PENDING");
+    }
+
+    if (profile.status === "blocked") {
+      await supabase.auth.signOut();
+      throw new Error("BLOCKED");
+    }
+
+    if (profile.status !== "active") {
+      await supabase.auth.signOut();
+      throw new Error("BLOCKED");
+    }
+
+    showMessage(translations[currentLanguage].success, "success");
+
+    if (profile.role === "admin") {
+      window.location.replace("admin.html");
+    } else {
+      window.location.replace("dashboard.html");
+    }
+
+  } catch (error) {
+    console.error("Login error:", error);
+
+    let msg = translations[currentLanguage].error;
+
+    if (error.message === "INVALID_PHONE") {
+      msg = translations[currentLanguage].invalid;
+    } else if (error.message === "NO_PROFILE") {
+      msg = translations[currentLanguage].noProfile;
+    } else if (error.message === "PENDING") {
+      msg = translations[currentLanguage].pending;
+    } else if (error.message === "BLOCKED") {
+      msg = translations[currentLanguage].blocked;
+    } else if (
+      error.message?.toLowerCase().includes("invalid login credentials")
+    ) {
+      msg = translations[currentLanguage].password;
+    } else if (
+      error.message?.toLowerCase().includes("invalid")
+    ) {
+      msg = translations[currentLanguage].invalid;
+    }
+
+    showMessage(msg);
+  } finally {
+    button.disabled = false;
+    button.textContent = window.originalTranslations[currentLanguage].loginBtn;
+  }
 });
 
-document.getElementById("forgot").addEventListener("click",event=>{
+// Forgot password
+document.getElementById("forgot").addEventListener("click", async event => {
   event.preventDefault();
-  showMessage(translations[currentLanguage].forgotNotice);
+  clearMessage();
+
+  const identity = document.getElementById("identity").value.trim();
+
+  if (!identity || !identity.includes("@")) {
+    showMessage(translations[currentLanguage].emailOnly);
+    return;
+  }
+
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      identity.toLowerCase(),
+      {
+        redirectTo: window.location.origin + "/reset-password.html"
+      }
+    );
+
+    if (error) throw error;
+
+    showMessage(translations[currentLanguage].reset, "success");
+
+  } catch (error) {
+    console.error("Password reset error:", error);
+    showMessage(error.message || translations[currentLanguage].error);
+  }
 });
+
+// Existing session check
+(async function checkExistingSession() {
+  const { data } = await supabase.auth.getSession();
+
+  if (!data.session) return;
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role, status")
+    .eq("id", data.session.user.id)
+    .single();
+
+  if (!profile || profile.status !== "active") {
+    await supabase.auth.signOut();
+    return;
+  }
+
+  if (profile.role === "admin") {
+    window.location.replace("admin.html");
+  } else {
+    window.location.replace("dashboard.html");
+  }
+})();
 </script>
+
 </body>
 </html>

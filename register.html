@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{
 --bg:#061a12;
@@ -254,6 +256,8 @@ box-shadow:0 10px 30px #00d88a20;
 transition:.25s;
 }
 .submit-btn:hover{transform:translateY(-2px)}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
 .message{
 display:none;
 padding:11px;
@@ -405,7 +409,7 @@ main{gap:100px}
 <main>
 <section class="intro">
 <div class="intro-badge">✦ <span data-i18n="badge">SMART SAVINGS COMMUNITY</span></div>
-<h1 data-i18n="title">আপনার সঞ্চয়ের <span>নতুন যাত্রা</span></h1>
+<h1 data-i18n="title">আপনার সঞ্চয়ের নতুন যাত্রা</h1>
 <p data-i18n="subtitle">একটি স্মার্ট ও সুন্দর ব্যবস্থাপনার মাধ্যমে আপনার সঞ্চয়ের হিসাব রাখুন। আজ থেকেই শুরু হোক আপনার আর্থিক পরিকল্পনা।</p>
 
 <div class="benefits">
@@ -452,14 +456,14 @@ main{gap:100px}
 <p data-i18n="formSubtitle">SMART SAVINGS-এ নতুন সদস্য হিসেবে যুক্ত হোন</p>
 </div>
 
-<div class="message" id="message"></div>
+<div class="message" id="message" role="status" aria-live="polite"></div>
 
 <form id="registerForm">
 <div class="field">
 <label for="name" data-i18n="nameLabel">আপনার পূর্ণ নাম</label>
 <div class="input-box">
 <span class="input-icon">♙</span>
-<input id="name" type="text" autocomplete="name" placeholder="আপনার নাম লিখুন" required>
+<input id="name" type="text" autocomplete="name" placeholder="আপনার নাম লিখুন" required maxlength="100">
 </div>
 </div>
 
@@ -472,10 +476,10 @@ main{gap:100px}
 </div>
 
 <div class="field">
-<label for="email" data-i18n="emailLabel">ইমেইল (ঐচ্ছিক)</label>
+<label for="email" data-i18n="emailLabel">ইমেইল</label>
 <div class="input-box">
 <span class="input-icon">✉</span>
-<input id="email" type="email" autocomplete="email" placeholder="example@email.com">
+<input id="email" type="email" autocomplete="email" placeholder="example@email.com" required>
 </div>
 </div>
 
@@ -484,7 +488,7 @@ main{gap:100px}
 <div class="input-box">
 <span class="input-icon">♙</span>
 <input id="password" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর" minlength="6" required>
-<button class="show-password" type="button" data-target="password">◉</button>
+<button class="show-password" type="button" data-target="password" aria-label="Show password">◉</button>
 </div>
 <div class="password-hint" data-i18n="passwordHint">কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।</div>
 </div>
@@ -494,7 +498,7 @@ main{gap:100px}
 <div class="input-box">
 <span class="input-icon">♙</span>
 <input id="confirmPassword" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড আবার লিখুন" minlength="6" required>
-<button class="show-password" type="button" data-target="confirmPassword">◉</button>
+<button class="show-password" type="button" data-target="confirmPassword" aria-label="Show password">◉</button>
 </div>
 </div>
 
@@ -520,7 +524,42 @@ main{gap:100px}
 </div>
 
 <script>
-const translations={
+const SUPABASE_URL = "https://njcalvkreyfalvjjigkb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_usapBjOhb5AT-7qpP1dfMA_NBAj5OyV";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const translations = {
+bn:{
+success:"অ্যাকাউন্ট তৈরি হয়েছে! Admin অনুমোদনের পর লগইন করতে পারবেন।",
+verify:"আপনার ইমেইলে Verification Link পাঠানো হয়েছে। ইমেইল যাচাই করুন।",
+passwordError:"দুটি পাসওয়ার্ড মিলছে না। আবার চেষ্টা করুন।",
+phoneError:"সঠিক বাংলাদেশি মোবাইল নম্বর দিন।",
+emailError:"সঠিক ইমেইল ঠিকানা দিন।",
+duplicatePhone:"এই মোবাইল নম্বরটি আগে ব্যবহার করা হয়েছে।",
+duplicateEmail:"এই ইমেইল দিয়ে আগে অ্যাকাউন্ট তৈরি হয়েছে।",
+error:"অ্যাকাউন্ট তৈরি করা যায়নি। আবার চেষ্টা করুন।",
+loading:"অ্যাকাউন্ট তৈরি হচ্ছে..."
+},
+en:{
+success:"Account created! You can log in after Admin approval.",
+verify:"A verification link has been sent to your email.",
+passwordError:"Passwords do not match.",
+phoneError:"Enter a valid Bangladesh mobile number.",
+emailError:"Enter a valid email address.",
+duplicatePhone:"This mobile number is already registered.",
+duplicateEmail:"An account already exists with this email.",
+error:"Registration failed. Please try again.",
+loading:"Creating account..."
+}
+};
+
+let currentLanguage="bn";
+
+const originalTranslations={
 bn:{
 tagline:"আজ সঞ্চয় • আগামীতে সমৃদ্ধি",
 badge:"SMART SAVINGS COMMUNITY",
@@ -532,11 +571,12 @@ benefit2:"নিজস্ব সঞ্চয় হিসাব",
 benefit2sub:"নিজের জমার তথ্য নিজেই দেখতে পারবেন।",
 benefit3:"লক্ষ্যের পথে এগিয়ে যান",
 benefit3sub:"নিয়মিত সঞ্চয়ে গড়ে তুলুন ভবিষ্যৎ।",
-createTitle:"অ্যাকাউন্ট",createTitle2:"তৈরি করুন",
+createTitle:"অ্যাকাউন্ট",
+createTitle2:"তৈরি করুন",
 formSubtitle:"SMART SAVINGS-এ নতুন সদস্য হিসেবে যুক্ত হোন",
 nameLabel:"আপনার পূর্ণ নাম",
 phoneLabel:"মোবাইল নম্বর",
-emailLabel:"ইমেইল (ঐচ্ছিক)",
+emailLabel:"ইমেইল",
 passwordLabel:"পাসওয়ার্ড",
 passwordHint:"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।",
 confirmLabel:"পাসওয়ার্ড নিশ্চিত করুন",
@@ -544,9 +584,7 @@ submit:"অ্যাকাউন্ট তৈরি করুন →",
 already:"আগে থেকেই অ্যাকাউন্ট আছে?",
 login:"লগইন করুন",
 security:"আপনার তথ্যের নিরাপত্তা আমাদের অগ্রাধিকার",
-footer:"স্মার্ট সঞ্চয় ব্যবস্থাপনা",
-passwordError:"দুটি পাসওয়ার্ড মিলছে না। আবার চেষ্টা করুন।",
-notice:"অ্যাকাউন্ট রেজিস্ট্রেশন চালু করতে Supabase Authentication সংযুক্ত করা বাকি।"
+footer:"স্মার্ট সঞ্চয় ব্যবস্থাপনা"
 },
 en:{
 tagline:"Save Today • Prosper Tomorrow",
@@ -559,11 +597,12 @@ benefit2:"Personal Savings Records",
 benefit2sub:"View your own deposit information.",
 benefit3:"Move Towards Your Goals",
 benefit3sub:"Build your future through regular savings.",
-createTitle:"Create",createTitle2:"Account",
+createTitle:"Create",
+createTitle2:"Account",
 formSubtitle:"Join SMART SAVINGS as a new member",
 nameLabel:"Full Name",
 phoneLabel:"Mobile Number",
-emailLabel:"Email (Optional)",
+emailLabel:"Email Address",
 passwordLabel:"Password",
 passwordHint:"Enter a password with at least 6 characters.",
 confirmLabel:"Confirm Password",
@@ -571,39 +610,54 @@ submit:"Create Account →",
 already:"Already have an account?",
 login:"Login",
 security:"Your information security is our priority",
-footer:"Smart Savings Management",
-passwordError:"The passwords do not match. Please try again.",
-notice:"Supabase Authentication must be connected to enable registration."
+footer:"Smart Savings Management"
 }
 };
-
-let currentLanguage="bn";
 
 function setLanguage(lang){
 currentLanguage=lang;
 document.documentElement.lang=lang;
+
 document.querySelectorAll("[data-i18n]").forEach(el=>{
 const key=el.dataset.i18n;
-if(translations[lang][key])el.textContent=translations[lang][key];
+if(originalTranslations[lang][key]){
+el.textContent=originalTranslations[lang][key];
+}
 });
+
 document.getElementById("bnBtn").classList.toggle("active",lang==="bn");
 document.getElementById("enBtn").classList.toggle("active",lang==="en");
-document.getElementById("name").placeholder=lang==="bn"?"আপনার নাম লিখুন":"Enter your full name";
-document.getElementById("phone").placeholder=lang==="bn"?"01XXXXXXXXX":"01XXXXXXXXX";
-document.getElementById("email").placeholder="example@email.com";
-document.getElementById("password").placeholder=lang==="bn"?"কমপক্ষে ৬ অক্ষর":"At least 6 characters";
-document.getElementById("confirmPassword").placeholder=lang==="bn"?"পাসওয়ার্ড আবার লিখুন":"Enter password again";
-document.title=lang==="bn"?"SMART SAVINGS | অ্যাকাউন্ট তৈরি":"SMART SAVINGS | Create Account";
+
+document.getElementById("name").placeholder=
+lang==="bn"?"আপনার নাম লিখুন":"Enter your full name";
+
+document.getElementById("phone").placeholder="01XXXXXXXXX";
+
+document.getElementById("email").placeholder=
+lang==="bn"?"আপনার ইমেইল লিখুন":"Enter your email";
+
+document.getElementById("password").placeholder=
+lang==="bn"?"কমপক্ষে ৬ অক্ষর":"At least 6 characters";
+
+document.getElementById("confirmPassword").placeholder=
+lang==="bn"?"পাসওয়ার্ড আবার লিখুন":"Enter password again";
+
+document.title=lang==="bn"
+?"SMART SAVINGS | অ্যাকাউন্ট তৈরি"
+:"SMART SAVINGS | Create Account";
 }
 
 document.getElementById("bnBtn").addEventListener("click",()=>setLanguage("bn"));
 document.getElementById("enBtn").addEventListener("click",()=>setLanguage("en"));
 
+// Theme
 const themeBtn=document.getElementById("themeBtn");
+
 if(localStorage.getItem("smartSavingsTheme")==="light"){
 document.body.classList.add("light");
 themeBtn.textContent="☀";
 }
+
 themeBtn.addEventListener("click",()=>{
 document.body.classList.toggle("light");
 const light=document.body.classList.contains("light");
@@ -611,6 +665,7 @@ themeBtn.textContent=light?"☀":"☾";
 localStorage.setItem("smartSavingsTheme",light?"light":"dark");
 });
 
+// Password visibility
 document.querySelectorAll(".show-password").forEach(button=>{
 button.addEventListener("click",()=>{
 const input=document.getElementById(button.dataset.target);
@@ -618,25 +673,148 @@ input.type=input.type==="password"?"text":"password";
 });
 });
 
+// Message
 const message=document.getElementById("message");
-function showMessage(text){
+
+function showMessage(text,success=false){
 message.textContent=text;
 message.classList.add("show");
+message.style.color=success?"#16e69a":"#e9c878";
+message.style.borderColor=success?"#16e69a55":"#e7aa2540";
 }
 
-document.getElementById("registerForm").addEventListener("submit",event=>{
+function normalizePhone(value){
+let phone=value.replace(/[\s-]/g,"");
+
+if(/^01[0-9]{9}$/.test(phone)) return "+88"+phone;
+if(/^8801[0-9]{9}$/.test(phone)) return "+"+phone;
+if(/^\+8801[0-9]{9}$/.test(phone)) return phone;
+
+return null;
+}
+
+// Registration
+document.getElementById("registerForm").addEventListener("submit",async event=>{
 event.preventDefault();
 
+const button=document.querySelector(".submit-btn");
+const fullName=document.getElementById("name").value.trim();
+const rawPhone=document.getElementById("phone").value.trim();
+const email=document.getElementById("email").value.trim().toLowerCase();
 const password=document.getElementById("password").value;
-const confirm=document.getElementById("confirmPassword").value;
+const confirmPassword=document.getElementById("confirmPassword").value;
 
-if(password!==confirm){
+message.classList.remove("show");
+
+if(password!==confirmPassword){
 showMessage(translations[currentLanguage].passwordError);
 return;
 }
 
-showMessage(translations[currentLanguage].notice);
+if(password.length<6){
+showMessage(translations[currentLanguage].error);
+return;
+}
+
+const phone=normalizePhone(rawPhone);
+
+if(!phone){
+showMessage(translations[currentLanguage].phoneError);
+return;
+}
+
+if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+showMessage(translations[currentLanguage].emailError);
+return;
+}
+
+button.disabled=true;
+button.textContent=translations[currentLanguage].loading;
+
+try{
+
+// Check whether phone is already registered.
+// This check is protected by database RLS; the unique constraint
+// on profiles.phone remains the final duplicate protection.
+const {data:existingPhone,error:phoneCheckError}=await supabaseClient
+.from("profiles")
+.select("id")
+.eq("phone",phone)
+.limit(1);
+
+if(phoneCheckError) throw phoneCheckError;
+
+if(existingPhone && existingPhone.length>0){
+showMessage(translations[currentLanguage].duplicatePhone);
+return;
+}
+
+const {data,error}=await supabaseClient.auth.signUp({
+email:email,
+password:password,
+options:{
+data:{
+full_name:fullName,
+phone:phone
+},
+emailRedirectTo:window.location.origin+"/index.html"
+}
 });
+
+if(error) throw error;
+
+if(data.session){
+showMessage(translations[currentLanguage].success,true);
+document.getElementById("registerForm").reset();
+
+setTimeout(async()=>{
+await supabaseClient.auth.signOut();
+window.location.href="index.html";
+},3000);
+
+}else{
+showMessage(translations[currentLanguage].verify,true);
+document.getElementById("registerForm").reset();
+}
+
+}catch(error){
+console.error("Registration error:",error);
+
+let errorMessage=translations[currentLanguage].error;
+const detail=(error.message||"").toLowerCase();
+
+if(
+error.code==="23505" ||
+detail.includes("profiles_phone_key") ||
+detail.includes("duplicate key")
+){
+errorMessage=translations[currentLanguage].duplicatePhone;
+}
+else if(
+detail.includes("already registered") ||
+detail.includes("already been registered") ||
+detail.includes("user already exists")
+){
+errorMessage=translations[currentLanguage].duplicateEmail;
+}
+
+showMessage(errorMessage);
+
+}finally{
+button.disabled=false;
+button.textContent=originalTranslations[currentLanguage].submit;
+}
+});
+
+// Existing session check
+(async function checkSession(){
+const {data}=await supabaseClient.auth.getSession();
+
+if(data.session){
+window.location.replace("index.html");
+}
+})();
 </script>
+
 </body>
 </html>
