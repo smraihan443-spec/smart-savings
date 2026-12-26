@@ -1,6 +1,5 @@
-
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,359 +12,226 @@
 
 <style>
 :root{
-  --bg:#061a12;
-  --surface:#0b281c;
-  --card:rgba(12,39,27,.88);
-  --text:#f3fff8;
-  --muted:#9ab8a7;
-  --green:#16e69a;
-  --green2:#00bd78;
-  --line:rgba(90,240,170,.22);
-  --field:#061b13;
-  --shadow:0 25px 80px rgba(0,0,0,.35);
+--bg:#061a12;--surface:#0b281c;--card:rgba(12,39,27,.88);
+--text:#f3fff8;--muted:#9ab8a7;--green:#16e69a;
+--green2:#00bd78;--line:rgba(90,240,170,.22);
+--field:#061b13;--shadow:0 25px 80px rgba(0,0,0,.35);
 }
 body.light{
-  --bg:#eff8f2;
-  --surface:#fff;
-  --card:rgba(255,255,255,.94);
-  --text:#10291c;
-  --muted:#648071;
-  --line:rgba(0,130,75,.2);
-  --field:#f4faf6;
-  --shadow:0 25px 70px rgba(0,70,35,.12);
+--bg:#eff8f2;--surface:#fff;--card:rgba(255,255,255,.94);
+--text:#10291c;--muted:#648071;--line:rgba(0,130,75,.2);
+--field:#f4faf6;--shadow:0 25px 70px rgba(0,70,35,.12);
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{min-height:100%;scrollbar-gutter:stable}
 body{
-  min-height:100vh;
-  background:
-    radial-gradient(ellipse at 15% 10%,#00bd7812,transparent 38%),
-    radial-gradient(ellipse at 85% 90%,#008c6212,transparent 40%),
-    var(--bg);
-  color:var(--text);
-  font-family:Inter,"Noto Sans Bengali",sans-serif;
-  transition:background .3s,color .3s;
-  overflow-x:hidden;
+min-height:100vh;
+background:radial-gradient(ellipse at 15% 10%,#00bd7812,transparent 38%),
+radial-gradient(ellipse at 85% 90%,#008c6212,transparent 40%),var(--bg);
+color:var(--text);font-family:Inter,"Noto Sans Bengali",sans-serif;
+transition:background .3s,color .3s;overflow-x:hidden;
 }
 button,input{font-family:inherit}
 button{cursor:pointer}
 a{text-decoration:none;color:inherit}
-
 .background-glow{
-  position:fixed;
-  width:350px;height:350px;
-  border-radius:50%;
-  filter:blur(110px);
-  opacity:.15;
-  pointer-events:none;
-  z-index:0;
+position:fixed;width:350px;height:350px;border-radius:50%;
+filter:blur(110px);opacity:.15;pointer-events:none;z-index:0;
 }
 .glow-one{background:#00e68a;top:-150px;left:-100px}
 .glow-two{background:#008c62;bottom:-180px;right:-100px}
-
 .wrapper{
-  position:relative;
-  z-index:1;
-  max-width:1500px;
-  width:100%;
-  min-height:100vh;
-  margin:auto;
-  padding:22px 5%;
-  display:flex;
-  flex-direction:column;
+position:relative;z-index:1;max-width:1500px;width:100%;
+min-height:100vh;margin:auto;padding:22px 5%;
+display:flex;flex-direction:column;
 }
-
-/* HEADER */
-header{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px}
 .brand{display:flex;align-items:center;gap:12px}
 .logo{
-  width:54px;height:54px;
-  border-radius:17px;
-  background:linear-gradient(145deg,#d8ff54,#00c87d 65%,#007c50);
-  display:grid;place-items:center;
-  box-shadow:0 8px 28px #00d88a30;
-  flex-shrink:0;
+width:54px;height:54px;border-radius:17px;
+background:linear-gradient(145deg,#d8ff54,#00c87d 65%,#007c50);
+display:grid;place-items:center;box-shadow:0 8px 28px #00d88a30;flex-shrink:0;
 }
 .logo svg{width:40px;height:40px}
-.brand-name{
-  font-size:20px;font-weight:800;
-  letter-spacing:1px;line-height:1.15;
-}
+.brand-name{font-size:20px;font-weight:800;letter-spacing:1px;line-height:1.15}
 .brand-name span{color:var(--green)}
-.tagline{
-  font-size:10px;color:var(--muted);
-  margin-top:5px;letter-spacing:.5px;
-}
+.tagline{font-size:10px;color:var(--muted);margin-top:5px;letter-spacing:.5px}
 .header-actions{display:flex;align-items:center;gap:12px}
 .language{
-  display:flex;align-items:center;
-  padding:4px;border:1px solid var(--line);
-  background:var(--card);border-radius:30px;
+display:flex;align-items:center;padding:4px;
+border:1px solid var(--line);background:var(--card);border-radius:30px;
 }
 .language button{
-  border:0;background:transparent;
-  color:var(--muted);padding:8px 14px;
-  border-radius:25px;font-weight:700;font-size:12px;
+border:0;background:transparent;color:var(--muted);
+padding:8px 14px;border-radius:25px;font-weight:700;font-size:12px;
 }
-.language button.active{
-  color:#032719;
-  background:linear-gradient(135deg,#28f3a5,#08bd78);
-}
+.language button.active{color:#032719;background:linear-gradient(135deg,#28f3a5,#08bd78)}
 .theme-btn{
-  width:40px;height:40px;border-radius:50%;
-  border:1px solid var(--line);
-  background:var(--card);color:var(--text);font-size:18px;
+width:40px;height:40px;border-radius:50%;
+border:1px solid var(--line);background:var(--card);color:var(--text);font-size:18px;
 }
-
-/* MAIN DESKTOP */
 main{
-  flex:1;
-  display:grid;
-  grid-template-columns:minmax(0,1.08fr) minmax(390px,.92fr);
-  align-items:center;
-  gap:clamp(35px,6vw,90px);
-  padding:25px 0;
+flex:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(390px,.92fr);
+align-items:center;gap:clamp(35px,6vw,90px);padding:25px 0;
 }
-
-/* INTRO */
 .intro{padding:10px 0}
 .visual{
-  min-height:clamp(190px,25vh,290px);
-  position:relative;
-  display:flex;align-items:center;justify-content:center;
-  margin-bottom:8px;
+min-height:clamp(190px,25vh,290px);position:relative;
+display:flex;align-items:center;justify-content:center;margin-bottom:8px;
 }
-.visual svg{
-  width:100%;max-width:440px;height:auto;
-  filter:drop-shadow(0 15px 35px #00d88a20);
-}
-.intro h1{
-  font-size:clamp(36px,4.2vw,58px);
-  font-weight:800;letter-spacing:-2px;line-height:1.12;
-}
+.visual svg{width:100%;max-width:440px;height:auto;filter:drop-shadow(0 15px 35px #00d88a20)}
+.intro h1{font-size:clamp(36px,4.2vw,58px);font-weight:800;letter-spacing:-2px;line-height:1.12}
 .intro h1 span{color:var(--green)}
 .intro-subtitle{margin-top:13px;color:var(--muted);font-size:15px}
-
-.features{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:12px;margin-top:28px;
-}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
 .feature{
-  padding:16px 10px;text-align:center;
-  border:1px solid var(--line);
-  background:var(--card);border-radius:17px;
-  transition:.25s;
+padding:16px 10px;text-align:center;border:1px solid var(--line);
+background:var(--card);border-radius:17px;transition:.25s;
 }
 .feature:hover{transform:translateY(-4px);border-color:var(--green)}
 .feature-icon{font-size:23px;color:var(--green);margin-bottom:8px}
 .feature h3{font-size:12px;margin-bottom:5px}
 .feature p{font-size:10px;color:var(--muted);line-height:1.5}
-
-/* LOGIN CARD */
 .login-card{
-  width:100%;max-width:470px;
-  justify-self:end;
-  padding:30px 34px;
-  border:1px solid var(--line);
-  border-radius:27px;
-  background:var(--card);
-  box-shadow:var(--shadow),0 0 35px #00d88a08;
-  backdrop-filter:blur(20px);
-  position:relative;
+width:100%;max-width:470px;justify-self:end;padding:30px 34px;
+border:1px solid var(--line);border-radius:27px;background:var(--card);
+box-shadow:var(--shadow),0 0 35px #00d88a08;backdrop-filter:blur(20px);position:relative;
 }
 .card-logo{
-  width:68px;height:68px;margin:0 auto 13px;
-  display:grid;place-items:center;border-radius:50%;
-  background:linear-gradient(145deg,#0b3423,#041b12);
-  border:2px solid var(--green);
-  box-shadow:0 0 28px #00d88a35;
+width:68px;height:68px;margin:0 auto 13px;display:grid;place-items:center;
+border-radius:50%;background:linear-gradient(145deg,#0b3423,#041b12);
+border:2px solid var(--green);box-shadow:0 0 28px #00d88a35;
 }
 .card-logo .logo{width:54px;height:54px;border-radius:50%;box-shadow:none}
 .card-logo svg{width:39px;height:39px}
-
 .card-heading{text-align:center;margin-bottom:20px}
 .card-heading h2{font-size:29px;font-weight:800;margin-bottom:7px}
 .card-heading h2 span{color:var(--green)}
 .card-heading p{color:var(--muted);font-size:12px;line-height:1.7}
-
 .field{margin-bottom:15px}
 .field label{display:block;font-size:12px;font-weight:600;margin-bottom:7px}
 .input-box{position:relative}
 .input-box input{
-  width:100%;height:49px;
-  padding:0 45px 0 46px;
-  border:1px solid var(--line);
-  border-radius:12px;outline:none;
-  background:var(--field);color:var(--text);
-  font-size:13px;transition:.25s;
+width:100%;height:49px;padding:0 45px 0 46px;
+border:1px solid var(--line);border-radius:12px;outline:none;
+background:var(--field);color:var(--text);font-size:13px;transition:.25s;
 }
-.input-box input:focus{
-  border-color:var(--green);
-  box-shadow:0 0 0 3px #16e69a17;
-}
+.input-box input:focus{border-color:var(--green);box-shadow:0 0 0 3px #16e69a17}
 .input-box input::placeholder{color:var(--muted);opacity:.75}
-.input-icon{
-  position:absolute;left:15px;top:50%;
-  transform:translateY(-50%);
-  font-size:17px;color:var(--green);
-}
+.input-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:17px;color:var(--green)}
 .show-password{
-  position:absolute;right:13px;top:50%;
-  transform:translateY(-50%);
-  background:none;border:0;color:var(--muted);font-size:17px;
+position:absolute;right:13px;top:50%;transform:translateY(-50%);
+background:none;border:0;color:var(--muted);font-size:17px;
 }
-.options{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:10px;
-  margin:4px 0 18px;font-size:11px;
-}
+.options{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 18px;font-size:11px}
 .remember{display:flex;align-items:center;gap:8px;color:var(--muted)}
 .remember input{accent-color:#10d88b;width:15px;height:15px}
 .forgot{color:var(--green);font-weight:600}
-
 .login-btn{
-  width:100%;height:50px;border:0;border-radius:13px;
-  background:linear-gradient(110deg,#55f33e,#05d990);
-  color:#032719;font-size:14px;font-weight:800;
-  box-shadow:0 10px 30px #00d88a20;transition:.25s;
+width:100%;height:50px;border:0;border-radius:13px;
+background:linear-gradient(110deg,#55f33e,#05d990);
+color:#032719;font-size:14px;font-weight:800;
+box-shadow:0 10px 30px #00d88a20;transition:.25s;
 }
 .login-btn:hover{transform:translateY(-2px);box-shadow:0 13px 35px #00d88a35}
-
+.login-btn:disabled{opacity:.65;cursor:wait;transform:none}
 .create-area{text-align:center;margin-top:19px}
-.separator{
-  display:flex;align-items:center;gap:12px;
-  color:var(--muted);font-size:10px;margin-bottom:13px;
-}
-.separator:before,.separator:after{
-  content:"";height:1px;flex:1;background:var(--line);
-}
+.separator{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:10px;margin-bottom:13px}
+.separator:before,.separator:after{content:"";height:1px;flex:1;background:var(--line)}
 .create-btn{
-  display:flex;justify-content:center;align-items:center;
-  gap:10px;width:100%;height:47px;
-  border:1px solid var(--green);border-radius:12px;
-  color:var(--text);font-size:12px;font-weight:700;transition:.25s;
+display:flex;justify-content:center;align-items:center;gap:10px;width:100%;height:47px;
+border:1px solid var(--green);border-radius:12px;color:var(--text);font-size:12px;font-weight:700;transition:.25s;
 }
 .create-btn:hover{background:#16e69a13;transform:translateY(-2px)}
 .create-btn span{color:var(--green);font-size:17px}
 .security{margin-top:17px;text-align:center;font-size:10px;color:var(--muted)}
 .security span{color:var(--green);margin-right:5px}
 
+/* Administrator Login Link */
+.admin-login-area{
+margin-top:12px;
+padding-top:11px;
+border-top:1px solid var(--line);
+text-align:center;
+}
+.admin-login-link{
+display:inline-block;
+font-size:10px;
+font-weight:600;
+color:var(--muted);
+letter-spacing:.3px;
+transition:.25s;
+}
+.admin-login-link span{
+color:var(--green);
+margin-left:4px;
+}
+.admin-login-link:hover{
+color:var(--green);
+transform:translateY(-1px);
+}
+
 .message{
-  display:none;font-size:12px;line-height:1.7;
-  padding:12px;border-radius:10px;margin-bottom:14px;
+display:none;font-size:12px;line-height:1.7;padding:12px;
+border-radius:10px;margin-bottom:14px;overflow-wrap:anywhere;
 }
-.message.show{
-  display:block;background:#e7aa2512;
-  color:#e9c878;border:1px solid #e7aa2540;
-}
-
-/* FOOTER */
-footer{
-  text-align:center;padding:12px 0 5px;
-  color:var(--muted);font-size:10px;
-  border-top:1px solid var(--line);
-}
+.message.show{display:block;background:#e7aa2512;color:#e9c878;border:1px solid #e7aa2540}
+.message.success{background:#16e69a12;color:#16e69a;border-color:#16e69a55}
+footer{text-align:center;padding:12px 0 5px;color:var(--muted);font-size:10px;border-top:1px solid var(--line)}
 footer strong{color:var(--green)}
-
-/* MEDIUM SCREENS */
 @media(max-width:950px){
-  .wrapper{padding:20px 25px}
-  main{gap:30px;grid-template-columns:minmax(0,1fr) minmax(340px,.9fr)}
-  .visual{min-height:190px}
-  .visual svg{max-width:330px}
-  .login-card{padding:27px 24px}
-  .features{gap:7px}
-  .feature{padding:13px 5px}
+.wrapper{padding:20px 25px}
+main{gap:30px;grid-template-columns:minmax(0,1fr) minmax(340px,.9fr)}
+.visual{min-height:190px}.visual svg{max-width:330px}
+.login-card{padding:27px 24px}.features{gap:7px}.feature{padding:13px 5px}
 }
-
-/* MOBILE */
 @media(max-width:700px){
-  .wrapper{padding:15px 16px}
-  header{gap:8px}
-  .logo{width:43px;height:43px;border-radius:13px}
-  .logo svg{width:32px;height:32px}
-  .brand{gap:8px}
-  .brand-name{font-size:15px}
-  .tagline{font-size:8px;margin-top:3px}
-  .header-actions{gap:6px}
-  .language{padding:3px}
-  .language button{padding:7px 9px;font-size:10px}
-  .theme-btn{width:35px;height:35px;font-size:16px}
-
-  main{
-    display:flex;flex-direction:column;
-    justify-content:center;align-items:center;
-    gap:0;padding:14px 0 18px;
-  }
-  .intro{
-    width:100%;text-align:center;
-    padding:0;margin-bottom:15px;
-  }
-  .visual{min-height:105px;margin-bottom:0}
-  .visual svg{max-width:180px;max-height:115px}
-  .intro h1{font-size:27px;letter-spacing:-1px}
-  .intro-subtitle{font-size:11px;margin-top:5px}
-  .features{display:none}
-  .login-card{
-    width:100%;max-width:410px;
-    justify-self:center;
-    padding:21px 19px;border-radius:20px;
-  }
-  .card-logo{width:52px;height:52px;margin-bottom:9px}
-  .card-logo .logo{width:42px;height:42px}
-  .card-logo svg{width:31px;height:31px}
-  .card-heading{margin-bottom:14px}
-  .card-heading h2{font-size:23px;margin-bottom:4px}
-  .card-heading p{font-size:10px}
-  .field{margin-bottom:11px}
-  .field label{font-size:11px;margin-bottom:5px}
-  .input-box input{height:44px;font-size:12px}
-  .options{margin:3px 0 13px;font-size:10px}
-  .login-btn{height:45px;font-size:13px}
-  .create-area{margin-top:13px}
-  .separator{margin-bottom:9px}
-  .create-btn{height:42px;font-size:11px}
-  .security{margin-top:12px;font-size:9px}
-  footer{padding:9px 0 3px;font-size:9px}
+.wrapper{padding:15px 16px}
+header{gap:8px}.logo{width:43px;height:43px;border-radius:13px}
+.logo svg{width:32px;height:32px}.brand{gap:8px}
+.brand-name{font-size:15px}.tagline{font-size:8px;margin-top:3px}
+.header-actions{gap:6px}.language{padding:3px}
+.language button{padding:7px 9px;font-size:10px}
+.theme-btn{width:35px;height:35px;font-size:16px}
+main{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;padding:14px 0 18px}
+.intro{width:100%;text-align:center;padding:0;margin-bottom:15px}
+.visual{min-height:105px;margin-bottom:0}.visual svg{max-width:180px;max-height:115px}
+.intro h1{font-size:27px;letter-spacing:-1px}
+.intro-subtitle{font-size:11px;margin-top:5px}.features{display:none}
+.login-card{width:100%;max-width:410px;justify-self:center;padding:21px 19px;border-radius:20px}
+.card-logo{width:52px;height:52px;margin-bottom:9px}
+.card-logo .logo{width:42px;height:42px}.card-logo svg{width:31px;height:31px}
+.card-heading{margin-bottom:14px}.card-heading h2{font-size:23px;margin-bottom:4px}
+.card-heading p{font-size:10px}.field{margin-bottom:11px}
+.field label{font-size:11px;margin-bottom:5px}
+.input-box input{height:44px;font-size:12px}
+.options{margin:3px 0 13px;font-size:10px}
+.login-btn{height:45px;font-size:13px}
+.create-area{margin-top:13px}.separator{margin-bottom:9px}
+.create-btn{height:42px;font-size:11px}
+.security{margin-top:12px;font-size:9px}
+.admin-login-area{margin-top:9px;padding-top:9px}
+.admin-login-link{font-size:9px}
+footer{padding:9px 0 3px;font-size:9px}
 }
-
-/* SHORT MOBILE SCREENS */
 @media(max-width:700px) and (max-height:750px){
-  .wrapper{padding-top:9px;padding-bottom:7px}
-  main{padding:7px 0 10px}
-  .intro{margin-bottom:8px}
-  .visual{min-height:75px}
-  .visual svg{max-width:140px;max-height:85px}
-  .intro h1{font-size:23px}
-  .intro-subtitle{font-size:10px}
-  .login-card{padding:15px 17px}
-  .card-logo{width:43px;height:43px;margin-bottom:6px}
-  .card-logo .logo{width:35px;height:35px}
-  .card-logo svg{width:26px;height:26px}
-  .card-heading{margin-bottom:9px}
-  .card-heading h2{font-size:20px}
-  .field{margin-bottom:8px}
-  .input-box input{height:39px}
-  .options{margin-bottom:10px}
-  .login-btn{height:41px}
-  .create-area{margin-top:10px}
-  .create-btn{height:38px}
-  .security{margin-top:9px}
+.wrapper{padding-top:9px;padding-bottom:7px}
+main{padding:7px 0 10px}.intro{margin-bottom:8px}
+.visual{min-height:75px}.visual svg{max-width:140px;max-height:85px}
+.intro h1{font-size:23px}.intro-subtitle{font-size:10px}
+.login-card{padding:15px 17px}
+.card-logo{width:43px;height:43px;margin-bottom:6px}
+.card-logo .logo{width:35px;height:35px}.card-logo svg{width:26px;height:26px}
+.card-heading{margin-bottom:9px}.card-heading h2{font-size:20px}
+.field{margin-bottom:8px}.input-box input{height:39px}
+.options{margin-bottom:10px}.login-btn{height:41px}
+.create-area{margin-top:10px}.create-btn{height:38px}.security{margin-top:9px}
+.admin-login-area{margin-top:7px;padding-top:7px}
 }
-
-/* LARGE DESKTOP */
 @media(min-width:1400px){
-  .wrapper{padding-left:65px;padding-right:65px}
-  main{gap:100px}
-  .visual{min-height:310px}
-  .visual svg{max-width:490px}
-  .intro h1{font-size:60px}
-  .login-card{max-width:490px;padding:36px 40px}
+.wrapper{padding-left:65px;padding-right:65px}
+main{gap:100px}.visual{min-height:310px}.visual svg{max-width:490px}
+.intro h1{font-size:60px}.login-card{max-width:490px;padding:36px 40px}
 }
 </style>
 </head>
@@ -376,510 +242,430 @@ footer strong{color:var(--green)}
 
 <div class="wrapper">
 <header>
-  <a href="index.html" class="brand">
-    <div class="logo">
-      <svg viewBox="0 0 100 100" fill="none" aria-label="SMART SAVINGS Logo">
-        <path d="M15 76L15 51H28V76H15Z" fill="#073C29"/>
-        <path d="M35 76V37H49V76H35Z" fill="#073C29"/>
-        <path d="M56 76V20H70V76H56Z" fill="#073C29"/>
-        <path d="M11 80C26 87 50 87 73 76C82 72 89 62 91 48" stroke="#073C29" stroke-width="8" stroke-linecap="round"/>
-        <path d="M78 47L92 43L95 57" stroke="#073C29" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M7 83C23 91 43 94 59 90C38 83 27 69 25 55C14 65 9 74 7 83Z" fill="#07884F"/>
-      </svg>
-    </div>
-    <div>
-      <div class="brand-name">SMART <span>SAVINGS</span></div>
-      <div class="tagline" data-i18n="tagline">আজ সঞ্চয় • আগামীতে সমৃদ্ধি</div>
-    </div>
-  </a>
-
-  <div class="header-actions">
-    <div class="language">
-      <button id="bnBtn" class="active" type="button">BN</button>
-      <button id="enBtn" type="button">EN</button>
-    </div>
-    <button class="theme-btn" id="themeBtn" type="button" aria-label="Change theme">☾</button>
-  </div>
+<a href="index.html" class="brand">
+<div class="logo">
+<svg viewBox="0 0 100 100" fill="none" aria-label="SMART SAVINGS Logo">
+<path d="M15 76L15 51H28V76H15Z" fill="#073C29"/>
+<path d="M35 76V37H49V76H35Z" fill="#073C29"/>
+<path d="M56 76V20H70V76H56Z" fill="#073C29"/>
+<path d="M11 80C26 87 50 87 73 76C82 72 89 62 91 48" stroke="#073C29" stroke-width="8" stroke-linecap="round"/>
+<path d="M78 47L92 43L95 57" stroke="#073C29" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 83C23 91 43 94 59 90C38 83 27 69 25 55C14 65 9 74 7 83Z" fill="#07884F"/>
+</svg>
+</div>
+<div>
+<div class="brand-name">SMART <span>SAVINGS</span></div>
+<div class="tagline" data-i18n="tagline">Save Today • Prosper Tomorrow</div>
+</div>
+</a>
+<div class="header-actions">
+<div class="language">
+<button id="bnBtn" type="button">BN</button>
+<button id="enBtn" class="active" type="button">EN</button>
+</div>
+<button class="theme-btn" id="themeBtn" type="button">☾</button>
+</div>
 </header>
 
 <main>
 <section class="intro">
-  <div class="visual">
-    <svg viewBox="0 0 500 310" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="jar" x1="120" y1="80" x2="300" y2="270">
-          <stop stop-color="#8BFFBD" stop-opacity=".5"/>
-          <stop offset="1" stop-color="#00A96B" stop-opacity=".12"/>
-        </linearGradient>
-        <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-          <stop stop-color="#FFF29C"/>
-          <stop offset=".5" stop-color="#E8AE32"/>
-          <stop offset="1" stop-color="#9D6513"/>
-        </linearGradient>
-        <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
-          <stop stop-color="#C8FF67"/>
-          <stop offset="1" stop-color="#08B96E"/>
-        </linearGradient>
-      </defs>
-      <ellipse cx="250" cy="275" rx="210" ry="19" fill="#00D889" opacity=".12"/>
-      <path d="M50 260H455" stroke="#13D98D" stroke-opacity=".4" stroke-width="2"/>
-      <path d="M320 214V165H352V214M367 214V127H399V214M414 214V83H446V214" fill="#0AD58B" fill-opacity=".18" stroke="#13D98D" stroke-width="3"/>
-      <path d="M310 157C357 148 390 105 439 45" stroke="#16E69A" stroke-width="8" stroke-linecap="round"/>
-      <path d="M413 48L444 38L442 71" stroke="#16E69A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="104" y="83" width="181" height="179" rx="28" fill="url(#jar)" stroke="#5DEDAA" stroke-width="3"/>
-      <rect x="125" y="68" width="139" height="24" rx="9" fill="#16C987" fill-opacity=".4" stroke="#65E9A9" stroke-width="3"/>
-      <path d="M191 84V30" stroke="#65D98C" stroke-width="5" stroke-linecap="round"/>
-      <path d="M190 55C154 55 144 31 153 14C177 17 193 32 190 55Z" fill="url(#leaf)"/>
-      <path d="M193 44C198 15 227 7 245 18C242 44 221 59 193 44Z" fill="url(#leaf)"/>
-      <path d="M191 54L164 27M194 44L230 23" stroke="#D9FFAD" stroke-width="2"/>
-      <g fill="url(#gold)" stroke="#A87319" stroke-width="2">
-        <ellipse cx="150" cy="216" rx="29" ry="12"/>
-        <rect x="121" y="195" width="58" height="21" rx="4"/>
-        <ellipse cx="150" cy="195" rx="29" ry="12"/>
-        <ellipse cx="220" cy="230" rx="29" ry="12"/>
-        <rect x="191" y="208" width="58" height="22" rx="4"/>
-        <ellipse cx="220" cy="208" rx="29" ry="12"/>
-        <ellipse cx="187" cy="180" rx="29" ry="12"/>
-        <rect x="158" y="158" width="58" height="22" rx="4"/>
-        <ellipse cx="187" cy="158" rx="29" ry="12"/>
-      </g>
-      <g fill="#895A12" font-size="19" font-weight="bold" text-anchor="middle">
-        <text x="150" y="201">৳</text>
-        <text x="220" y="215">৳</text>
-        <text x="187" y="165">৳</text>
-      </g>
-      <circle cx="85" cy="100" r="5" fill="#9CFFBF"/>
-      <circle cx="310" cy="70" r="4" fill="#9CFFBF"/>
-      <circle cx="340" cy="240" r="4" fill="#9CFFBF"/>
-      <path d="M60 135L65 125L70 135L65 145Z" fill="#16E69A"/>
-      <path d="M290 38L295 28L300 38L295 48Z" fill="#16E69A"/>
-      <path d="M91 220C68 204 56 184 62 164C87 168 103 185 91 220Z" fill="url(#leaf)"/>
-      <path d="M89 221L71 179" stroke="#D6FFAC" stroke-width="2"/>
-    </svg>
-  </div>
-
-  <h1>SMART <span>SAVINGS</span></h1>
-  <p class="intro-subtitle" data-i18n="slogan">আজ সঞ্চয় করুন • আগামীকাল এগিয়ে যান</p>
-
-  <div class="features">
-    <div class="feature">
-      <div class="feature-icon">♧</div>
-      <h3 data-i18n="secure">নিরাপদ</h3>
-      <p data-i18n="secureSub">বিশ্বস্ত ব্যবস্থাপনা</p>
-    </div>
-    <div class="feature">
-      <div class="feature-icon">↗</div>
-      <h3 data-i18n="easy">সহজ ব্যবস্থাপনা</h3>
-      <p data-i18n="easySub">সহজ সঞ্চয় হিসাব</p>
-    </div>
-    <div class="feature">
-      <div class="feature-icon">▥</div>
-      <h3 data-i18n="growth">উন্নতির পথে</h3>
-      <p data-i18n="growthSub">লক্ষ্যের দিকে এগিয়ে যান</p>
-    </div>
-  </div>
+<div class="visual">
+<svg viewBox="0 0 500 310" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="jar" x1="120" y1="80" x2="300" y2="270">
+<stop stop-color="#8BFFBD" stop-opacity=".5"/>
+<stop offset="1" stop-color="#00A96B" stop-opacity=".12"/>
+</linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#FFF29C"/><stop offset=".5" stop-color="#E8AE32"/><stop offset="1" stop-color="#9D6513"/>
+</linearGradient>
+<linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#C8FF67"/><stop offset="1" stop-color="#08B96E"/>
+</linearGradient>
+</defs>
+<ellipse cx="250" cy="275" rx="210" ry="19" fill="#00D889" opacity=".12"/>
+<path d="M50 260H455" stroke="#13D98D" stroke-opacity=".4" stroke-width="2"/>
+<path d="M320 214V165H352V214M367 214V127H399V214M414 214V83H446V214" fill="#0AD58B" fill-opacity=".18" stroke="#13D98D" stroke-width="3"/>
+<path d="M310 157C357 148 390 105 439 45" stroke="#16E69A" stroke-width="8" stroke-linecap="round"/>
+<path d="M413 48L444 38L442 71" stroke="#16E69A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="104" y="83" width="181" height="179" rx="28" fill="url(#jar)" stroke="#5DEDAA" stroke-width="3"/>
+<rect x="125" y="68" width="139" height="24" rx="9" fill="#16C987" fill-opacity=".4" stroke="#65E9A9" stroke-width="3"/>
+<path d="M191 84V30" stroke="#65D98C" stroke-width="5" stroke-linecap="round"/>
+<path d="M190 55C154 55 144 31 153 14C177 17 193 32 190 55Z" fill="url(#leaf)"/>
+<path d="M193 44C198 15 227 7 245 18C242 44 221 59 193 44Z" fill="url(#leaf)"/>
+<path d="M191 54L164 27M194 44L230 23" stroke="#D9FFAD" stroke-width="2"/>
+<g fill="url(#gold)" stroke="#A87319" stroke-width="2">
+<ellipse cx="150" cy="216" rx="29" ry="12"/><rect x="121" y="195" width="58" height="21" rx="4"/><ellipse cx="150" cy="195" rx="29" ry="12"/>
+<ellipse cx="220" cy="230" rx="29" ry="12"/><rect x="191" y="208" width="58" height="22" rx="4"/><ellipse cx="220" cy="208" rx="29" ry="12"/>
+<ellipse cx="187" cy="180" rx="29" ry="12"/><rect x="158" y="158" width="58" height="22" rx="4"/><ellipse cx="187" cy="158" rx="29" ry="12"/>
+</g>
+<g fill="#895A12" font-size="19" font-weight="bold" text-anchor="middle">
+<text x="150" y="201">৳</text><text x="220" y="215">৳</text><text x="187" y="165">৳</text>
+</g>
+<circle cx="85" cy="100" r="5" fill="#9CFFBF"/><circle cx="310" cy="70" r="4" fill="#9CFFBF"/><circle cx="340" cy="240" r="4" fill="#9CFFBF"/>
+<path d="M60 135L65 125L70 135L65 145Z" fill="#16E69A"/><path d="M290 38L295 28L300 38L295 48Z" fill="#16E69A"/>
+<path d="M91 220C68 204 56 184 62 164C87 168 103 185 91 220Z" fill="url(#leaf)"/>
+<path d="M89 221L71 179" stroke="#D6FFAC" stroke-width="2"/>
+</svg>
+</div>
+<h1>SMART <span>SAVINGS</span></h1>
+<p class="intro-subtitle" data-i18n="slogan">Save Today • Move Forward Tomorrow</p>
+<div class="features">
+<div class="feature"><div class="feature-icon">♧</div><h3 data-i18n="secure">Secure</h3><p data-i18n="secureSub">Trusted Management</p></div>
+<div class="feature"><div class="feature-icon">↗</div><h3 data-i18n="easy">Easy Management</h3><p data-i18n="easySub">Simple Savings Records</p></div>
+<div class="feature"><div class="feature-icon">▥</div><h3 data-i18n="growth">Grow Forward</h3><p data-i18n="growthSub">Move Towards Your Goals</p></div>
+</div>
 </section>
 
 <section class="login-card">
-  <div class="card-logo">
-    <div class="logo">
-      <svg viewBox="0 0 100 100" fill="none">
-        <path d="M15 76L15 51H28V76H15Z" fill="#073C29"/>
-        <path d="M35 76V37H49V76H35Z" fill="#073C29"/>
-        <path d="M56 76V20H70V76H56Z" fill="#073C29"/>
-        <path d="M11 80C26 87 50 87 73 76C82 72 89 62 91 48" stroke="#073C29" stroke-width="8" stroke-linecap="round"/>
-        <path d="M78 47L92 43L95 57" stroke="#073C29" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M7 83C23 91 43 94 59 90C38 83 27 69 25 55C14 65 9 74 7 83Z" fill="#07884F"/>
-      </svg>
-    </div>
-  </div>
+<div class="card-logo">
+<div class="logo">
+<svg viewBox="0 0 100 100" fill="none">
+<path d="M15 76L15 51H28V76H15Z" fill="#073C29"/>
+<path d="M35 76V37H49V76H35Z" fill="#073C29"/>
+<path d="M56 76V20H70V76H56Z" fill="#073C29"/>
+<path d="M11 80C26 87 50 87 73 76C82 72 89 62 91 48" stroke="#073C29" stroke-width="8" stroke-linecap="round"/>
+<path d="M78 47L92 43L95 57" stroke="#073C29" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 83C23 91 43 94 59 90C38 83 27 69 25 55C14 65 9 74 7 83Z" fill="#07884F"/>
+</svg>
+</div>
+</div>
 
-  <div class="card-heading">
-    <h2><span data-i18n="welcome">স্বাগতম</span> <span data-i18n="back">ফিরে!</span></h2>
-    <p data-i18n="loginSub">আপনার SMART SAVINGS অ্যাকাউন্টে লগইন করুন</p>
-  </div>
+<div class="card-heading">
+<h2><span data-i18n="welcome">Welcome</span></h2>
+<p data-i18n="loginSub">Login to your SMART SAVINGS account</p>
+</div>
 
-  <div class="message" id="message"></div>
+<div class="message" id="message" role="alert" aria-live="polite"></div>
 
-  <form id="loginForm">
-    <div class="field">
-      <label for="identity" data-i18n="identityLabel">মোবাইল নম্বর অথবা ইমেইল</label>
-      <div class="input-box">
-        <span class="input-icon">♙</span>
-        <input id="identity" type="text" placeholder="মোবাইল নম্বর / ইমেইল" data-placeholder="identityPlaceholder" autocomplete="username" required>
-      </div>
-    </div>
+<form id="loginForm" novalidate>
+<div class="field">
+<label for="identity" data-i18n="identityLabel">Email Address</label>
+<div class="input-box">
+<span class="input-icon">♙</span>
+<input id="identity" type="email" placeholder="Enter your email" autocomplete="username" required>
+</div>
+</div>
 
-    <div class="field">
-      <label for="password" data-i18n="passwordLabel">পাসওয়ার্ড</label>
-      <div class="input-box">
-        <span class="input-icon">♙</span>
-        <input id="password" type="password" placeholder="আপনার পাসওয়ার্ড লিখুন" data-placeholder="passwordPlaceholder" autocomplete="current-password" required>
-        <button class="show-password" type="button" id="showPassword">◉</button>
-      </div>
-    </div>
+<div class="field">
+<label for="password" data-i18n="passwordLabel">Password</label>
+<div class="input-box">
+<span class="input-icon">♙</span>
+<input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+<button class="show-password" type="button" id="showPassword">◉</button>
+</div>
+</div>
 
-    <div class="options">
-      <label class="remember">
-        <input type="checkbox" id="remember">
-        <span data-i18n="remember">মনে রাখুন</span>
-      </label>
-      <a href="#" class="forgot" id="forgot" data-i18n="forgot">পাসওয়ার্ড ভুলে গেছেন?</a>
-    </div>
+<div class="options">
+<label class="remember"><input type="checkbox" id="remember"><span data-i18n="remember">Remember Me</span></label>
+<a href="#" class="forgot" id="forgot" data-i18n="forgot">Forgot Password?</a>
+</div>
 
-    <button type="submit" class="login-btn" data-i18n="loginBtn">→ লগইন করুন</button>
-  </form>
+<button type="submit" class="login-btn" id="loginButton" data-i18n="loginBtn">→ Login Now</button>
+</form>
 
-  <div class="create-area">
-    <div class="separator" data-i18n="or">অথবা</div>
-    <a href="register.html" class="create-btn">
-      <span>♙+</span>
-      <span data-i18n="create">নতুন অ্যাকাউন্ট তৈরি করুন</span>
-      <span>→</span>
-    </a>
-  </div>
+<div class="create-area">
+<div class="separator" data-i18n="or">OR</div>
+<a href="register.html" class="create-btn"><span>♙+</span><span data-i18n="create">Create New Account</span><span>→</span></a>
+</div>
 
-  <div class="security">
-    <span>⬡</span>
-    <span data-i18n="security">আপনার তথ্যের নিরাপত্তা আমাদের অগ্রাধিকার</span>
-  </div>
+<div class="security"><span>⬡</span><span data-i18n="security">Your information security is our priority</span></div>
+
+<!-- Administrator Login Link -->
+<div class="admin-login-area">
+<a href="admin-login.html" class="admin-login-link">
+Administrator Login <span>→</span>
+</a>
+</div>
+
 </section>
 </main>
 
-<footer>
-  © 2026 <strong>SMART SAVINGS</strong> ·
-  <span data-i18n="footer">স্মার্ট সঞ্চয় ব্যবস্থাপনা</span> · ♥
-</footer>
+<footer>© 2026 <strong>SMART SAVINGS</strong> · <span data-i18n="footer">Smart Savings Management</span> · ♥</footer>
 </div>
 
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
+"use strict";
+
 const SUPABASE_URL = "https://njcalvkreyfalvjjigkb.supabase.co";
-
-const SUPABASE_KEY = "তোমার দেওয়া sb_publishable Key এখানে বসাও";
-
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const SUPABASE_KEY = "sb_publishable_usapBjOhb5AT-7qpP1dfMA_NBAj5OyV";
 
 const translations = {
-  bn: {
-    loginNotice: "লগইন করা হচ্ছে...",
-    forgotNotice: "পাসওয়ার্ড রিসেট লিংক পাঠানো হচ্ছে...",
-    invalid: "ইমেইল বা মোবাইল নম্বর সঠিক নয়।",
-    password: "পাসওয়ার্ড সঠিক নয়।",
-    pending: "আপনার অ্যাকাউন্ট এখনো Admin অনুমোদন করেননি।",
-    blocked: "আপনার অ্যাকাউন্ট ব্লক করা হয়েছে। Admin-এর সঙ্গে যোগাযোগ করুন।",
-    success: "লগইন সফল হয়েছে।",
-    noProfile: "আপনার প্রোফাইল পাওয়া যায়নি। Admin-এর সঙ্গে যোগাযোগ করুন।",
-    reset: "পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে।",
-    emailOnly: "পাসওয়ার্ড রিসেট করতে ইমেইল ঠিকানা ব্যবহার করুন।",
-    error: "সমস্যা হয়েছে। আবার চেষ্টা করুন।"
-  },
-  en: {
-    loginNotice: "Logging in...",
-    forgotNotice: "Sending password reset link...",
-    invalid: "Invalid email or mobile number.",
-    password: "Incorrect password.",
-    pending: "Your account is waiting for Admin approval.",
-    blocked: "Your account is blocked. Contact Admin.",
-    success: "Login successful.",
-    noProfile: "Profile not found. Contact Admin.",
-    reset: "Password reset link sent to your email.",
-    emailOnly: "Use your email address for password recovery.",
-    error: "Something went wrong. Please try again."
-  }
+bn:{
+loginNotice:"লগইন করা হচ্ছে...",
+forgotNotice:"রিসেট লিংক পাঠানো হচ্ছে...",
+invalid:"সঠিক ইমেইল ঠিকানা লিখুন।",
+password:"ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+pending:"আপনার ইমেইল Verify হয়েছে। অনুগ্রহ করে Admin Approval-এর জন্য অপেক্ষা করুন।",
+blocked:"আপনার অ্যাকাউন্ট ব্লক করা হয়েছে। Admin-এর সঙ্গে যোগাযোগ করুন।",
+success:"লগইন সফল হয়েছে।",
+noProfile:"আপনার প্রোফাইল পাওয়া যায়নি। Admin-এর সঙ্গে যোগাযোগ করুন।",
+reset:"পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে।",
+emailOnly:"প্রথমে আপনার ইমেইল ঠিকানা লিখুন।",
+error:"সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+connection:"Supabase সংযোগ তৈরি হয়নি। ইন্টারনেট পরীক্ষা করে পেজটি Reload করুন।",
+identityLabel:"ইমেইল ঠিকানা",identityPlaceholder:"আপনার ইমেইল লিখুন",
+passwordLabel:"পাসওয়ার্ড",passwordPlaceholder:"আপনার পাসওয়ার্ড লিখুন",
+remember:"মনে রাখুন",forgot:"পাসওয়ার্ড ভুলে গেছেন?",
+loginBtn:"→ লগইন করুন",or:"অথবা",create:"নতুন অ্যাকাউন্ট তৈরি করুন",
+security:"আপনার তথ্যের নিরাপত্তা আমাদের অগ্রাধিকার",
+footer:"স্মার্ট সঞ্চয় ব্যবস্থাপনা",
+tagline:"আজ সঞ্চয় • আগামীতে সমৃদ্ধি",
+slogan:"আজ সঞ্চয় করুন • আগামীকাল এগিয়ে যান",
+secure:"নিরাপদ",secureSub:"বিশ্বস্ত ব্যবস্থাপনা",
+easy:"সহজ ব্যবস্থাপনা",easySub:"সহজ সঞ্চয় হিসাব",
+growth:"উন্নতির পথে",growthSub:"লক্ষ্যের দিকে এগিয়ে যান",
+welcome:"স্বাগতম",
+loginSub:"আপনার SMART SAVINGS অ্যাকাউন্টে লগইন করুন"
+},
+en:{
+loginNotice:"Logging in...",forgotNotice:"Sending reset link...",
+invalid:"Enter a valid email address.",
+password:"Incorrect email or password.",
+pending:"Your email is verified. Please wait for Admin approval before logging in.",
+blocked:"Your account is blocked. Contact Admin.",
+success:"Login successful.",
+noProfile:"Profile not found. Contact Admin.",
+reset:"Password reset link sent to your email.",
+emailOnly:"Enter your email address first.",
+error:"Something went wrong. Please try again.",
+connection:"Supabase connection failed. Check your internet and reload.",
+identityLabel:"Email Address",identityPlaceholder:"Enter your email",
+passwordLabel:"Password",passwordPlaceholder:"Enter your password",
+remember:"Remember Me",forgot:"Forgot Password?",
+loginBtn:"→ Login Now",or:"OR",create:"Create New Account",
+security:"Your information security is our priority",
+footer:"Smart Savings Management",
+tagline:"Save Today • Prosper Tomorrow",
+slogan:"Save Today • Move Forward Tomorrow",
+secure:"Secure",secureSub:"Trusted Management",
+easy:"Easy Management",easySub:"Simple Savings Records",
+growth:"Grow Forward",growthSub:"Move Towards Your Goals",
+welcome:"Welcome",
+loginSub:"Login to your SMART SAVINGS account"
+}
 };
 
-let currentLanguage = "bn";
+let currentLanguage="en";
+let db=null;
 
-function setLanguage(lang) {
-  currentLanguage = lang;
-  document.documentElement.lang = lang;
+const message=document.getElementById("message");
+const button=document.getElementById("loginButton");
 
-  document.querySelectorAll("[data-i18n]").forEach(element => {
-    const key = element.dataset.i18n;
-
-    if (translations[lang][key]) {
-      element.textContent = translations[lang][key];
-    } else if (window.originalTranslations &&
-               window.originalTranslations[lang][key]) {
-      element.textContent = window.originalTranslations[lang][key];
-    }
-  });
-
-  document.querySelectorAll("[data-placeholder]").forEach(element => {
-    const key = element.dataset.placeholder;
-    if (window.originalTranslations[lang][key]) {
-      element.placeholder = window.originalTranslations[lang][key];
-    }
-  });
-
-  document.getElementById("bnBtn").classList.toggle("active", lang === "bn");
-  document.getElementById("enBtn").classList.toggle("active", lang === "en");
-
-  document.title = lang === "bn"
-    ? "SMART SAVINGS | লগইন"
-    : "SMART SAVINGS | Secure Login";
+function showMessage(text,type="error"){
+message.textContent=text;
+message.classList.add("show");
+message.classList.toggle("success",type==="success");
+}
+function clearMessage(){
+message.textContent="";
+message.classList.remove("show","success");
 }
 
-// Original interface translations
-window.originalTranslations = {
-  bn: {
-    tagline:"আজ সঞ্চয় • আগামীতে সমৃদ্ধি",
-    slogan:"আজ সঞ্চয় করুন • আগামীকাল এগিয়ে যান",
-    secure:"নিরাপদ",secureSub:"বিশ্বস্ত ব্যবস্থাপনা",
-    easy:"সহজ ব্যবস্থাপনা",easySub:"সহজ সঞ্চয় হিসাব",
-    growth:"উন্নতির পথে",growthSub:"লক্ষ্যের দিকে এগিয়ে যান",
-    welcome:"স্বাগতম",back:"ফিরে!",
-    loginSub:"আপনার SMART SAVINGS অ্যাকাউন্টে লগইন করুন",
-    identityLabel:"মোবাইল নম্বর অথবা ইমেইল",
-    identityPlaceholder:"মোবাইল নম্বর / ইমেইল",
-    passwordLabel:"পাসওয়ার্ড",
-    passwordPlaceholder:"আপনার পাসওয়ার্ড লিখুন",
-    remember:"মনে রাখুন",
-    forgot:"পাসওয়ার্ড ভুলে গেছেন?",
-    loginBtn:"→ লগইন করুন",
-    or:"অথবা",
-    create:"নতুন অ্যাকাউন্ট তৈরি করুন",
-    security:"আপনার তথ্যের নিরাপত্তা আমাদের অগ্রাধিকার",
-    footer:"স্মার্ট সঞ্চয় ব্যবস্থাপনা"
-  },
-  en: {
-    tagline:"Save Today • Prosper Tomorrow",
-    slogan:"Save Today • Move Forward Tomorrow",
-    secure:"Secure",secureSub:"Trusted Management",
-    easy:"Easy Management",easySub:"Simple Savings Records",
-    growth:"Grow Forward",growthSub:"Move Towards Your Goals",
-    welcome:"Welcome",back:"Back!",
-    loginSub:"Login to your SMART SAVINGS account",
-    identityLabel:"Mobile Number or Email",
-    identityPlaceholder:"Mobile Number / Email",
-    passwordLabel:"Password",
-    passwordPlaceholder:"Enter your password",
-    remember:"Remember Me",
-    forgot:"Forgot Password?",
-    loginBtn:"→ Login Now",
-    or:"OR",
-    create:"Create New Account",
-    security:"Your information security is our priority",
-    footer:"Smart Savings Management"
-  }
-};
+function setLanguage(lang){
+currentLanguage=lang;
+document.documentElement.lang=lang;
 
-document.getElementById("bnBtn").addEventListener("click", () => setLanguage("bn"));
-document.getElementById("enBtn").addEventListener("click", () => setLanguage("en"));
-
-// Theme
-const themeBtn = document.getElementById("themeBtn");
-
-if (localStorage.getItem("smartSavingsTheme") === "light") {
-  document.body.classList.add("light");
-  themeBtn.textContent = "☀";
+document.querySelectorAll("[data-i18n]").forEach(el=>{
+const key=el.dataset.i18n;
+if(translations[lang][key]!==undefined){
+el.textContent=translations[lang][key];
 }
-
-themeBtn.addEventListener("click", () => {
-  document.body.classList.toggle("light");
-  const light = document.body.classList.contains("light");
-  themeBtn.textContent = light ? "☀" : "☾";
-  localStorage.setItem("smartSavingsTheme", light ? "light" : "dark");
 });
 
-// Show password
-document.getElementById("showPassword").addEventListener("click", () => {
-  const input = document.getElementById("password");
-  input.type = input.type === "password" ? "text" : "password";
-});
+document.getElementById("identity").placeholder=translations[lang].identityPlaceholder;
+document.getElementById("password").placeholder=translations[lang].passwordPlaceholder;
 
-// Messages
-const message = document.getElementById("message");
+document.getElementById("bnBtn").classList.toggle("active",lang==="bn");
+document.getElementById("enBtn").classList.toggle("active",lang==="en");
 
-function showMessage(text, type = "error") {
-  message.textContent = text;
-  message.classList.add("show");
-  message.style.color = type === "success" ? "#16e69a" : "#e9c878";
-  message.style.borderColor = type === "success" ? "#16e69a55" : "#e7aa2540";
+document.title=lang==="bn"?"SMART SAVINGS | লগইন":"SMART SAVINGS | Secure Login";
 }
 
-function clearMessage() {
-  message.textContent = "";
-  message.classList.remove("show");
+document.getElementById("bnBtn").addEventListener("click",()=>setLanguage("bn"));
+document.getElementById("enBtn").addEventListener("click",()=>setLanguage("en"));
+
+const themeBtn=document.getElementById("themeBtn");
+
+try{
+if(localStorage.getItem("smartSavingsTheme")==="light"){
+document.body.classList.add("light");
+themeBtn.textContent="☀";
 }
+}catch(e){}
 
-function getBangladeshPhone(number) {
-  let phone = number.replace(/[\s-]/g, "");
-
-  if (/^01[0-9]{9}$/.test(phone)) {
-    return "+88" + phone;
-  }
-
-  if (/^8801[0-9]{9}$/.test(phone)) {
-    return "+" + phone;
-  }
-
-  if (/^\+8801[0-9]{9}$/.test(phone)) {
-    return phone;
-  }
-
-  return null;
-}
-
-// Login
-document.getElementById("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  clearMessage();
-
-  const button = document.querySelector(".login-btn");
-  const identity = document.getElementById("identity").value.trim();
-  const password = document.getElementById("password").value;
-
-  if (!identity || !password) return;
-
-  button.disabled = true;
-  button.textContent = translations[currentLanguage].loginNotice;
-
-  try {
-    const credentials = { password };
-
-    if (identity.includes("@")) {
-      credentials.email = identity.toLowerCase();
-    } else {
-      const phone = getBangladeshPhone(identity);
-
-      if (!phone) {
-        throw new Error("INVALID_PHONE");
-      }
-
-      credentials.phone = phone;
-    }
-
-    const { data, error } = await supabase.auth.signInWithPassword(credentials);
-
-    if (error) throw error;
-
-    const user = data.user;
-
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("id, full_name, role, status")
-      .eq("id", user.id)
-      .single();
-
-    if (profileError || !profile) {
-      await supabase.auth.signOut();
-      throw new Error("NO_PROFILE");
-    }
-
-    if (profile.status === "pending") {
-      await supabase.auth.signOut();
-      throw new Error("PENDING");
-    }
-
-    if (profile.status === "blocked") {
-      await supabase.auth.signOut();
-      throw new Error("BLOCKED");
-    }
-
-    if (profile.status !== "active") {
-      await supabase.auth.signOut();
-      throw new Error("BLOCKED");
-    }
-
-    showMessage(translations[currentLanguage].success, "success");
-
-    if (profile.role === "admin") {
-      window.location.replace("admin.html");
-    } else {
-      window.location.replace("dashboard.html");
-    }
-
-  } catch (error) {
-    console.error("Login error:", error);
-
-    let msg = translations[currentLanguage].error;
-
-    if (error.message === "INVALID_PHONE") {
-      msg = translations[currentLanguage].invalid;
-    } else if (error.message === "NO_PROFILE") {
-      msg = translations[currentLanguage].noProfile;
-    } else if (error.message === "PENDING") {
-      msg = translations[currentLanguage].pending;
-    } else if (error.message === "BLOCKED") {
-      msg = translations[currentLanguage].blocked;
-    } else if (
-      error.message?.toLowerCase().includes("invalid login credentials")
-    ) {
-      msg = translations[currentLanguage].password;
-    } else if (
-      error.message?.toLowerCase().includes("invalid")
-    ) {
-      msg = translations[currentLanguage].invalid;
-    }
-
-    showMessage(msg);
-  } finally {
-    button.disabled = false;
-    button.textContent = window.originalTranslations[currentLanguage].loginBtn;
-  }
+themeBtn.addEventListener("click",()=>{
+document.body.classList.toggle("light");
+const light=document.body.classList.contains("light");
+themeBtn.textContent=light?"☀":"☾";
+try{
+localStorage.setItem("smartSavingsTheme",light?"light":"dark");
+}catch(e){}
 });
 
-// Forgot password
-document.getElementById("forgot").addEventListener("click", async event => {
-  event.preventDefault();
-  clearMessage();
-
-  const identity = document.getElementById("identity").value.trim();
-
-  if (!identity || !identity.includes("@")) {
-    showMessage(translations[currentLanguage].emailOnly);
-    return;
-  }
-
-  try {
-    const { error } = await supabase.auth.resetPasswordForEmail(
-      identity.toLowerCase(),
-      {
-        redirectTo: window.location.origin + "/reset-password.html"
-      }
-    );
-
-    if (error) throw error;
-
-    showMessage(translations[currentLanguage].reset, "success");
-
-  } catch (error) {
-    console.error("Password reset error:", error);
-    showMessage(error.message || translations[currentLanguage].error);
-  }
+document.getElementById("showPassword").addEventListener("click",()=>{
+const input=document.getElementById("password");
+input.type=input.type==="password"?"text":"password";
 });
 
-// Existing session check
-(async function checkExistingSession() {
-  const { data } = await supabase.auth.getSession();
+function friendlyError(error){
+const raw=(error?.message||"").toLowerCase();
 
-  if (!data.session) return;
+if(raw.includes("invalid login credentials"))
+return translations[currentLanguage].password;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role, status")
-    .eq("id", data.session.user.id)
-    .single();
+if(raw.includes("email not confirmed"))
+return currentLanguage==="bn"
+?"আপনার ইমেইল এখনো Verify করা হয়নি। ইমেইল Inbox পরীক্ষা করুন।"
+:"Your email is not confirmed. Check your inbox.";
 
-  if (!profile || profile.status !== "active") {
-    await supabase.auth.signOut();
-    return;
-  }
+if(raw.includes("too many requests"))
+return currentLanguage==="bn"
+?"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।"
+:"Too many attempts. Please try again later.";
 
-  if (profile.role === "admin") {
-    window.location.replace("admin.html");
-  } else {
-    window.location.replace("dashboard.html");
-  }
+if(raw.includes("failed to fetch")||raw.includes("network"))
+return currentLanguage==="bn"
+?"ইন্টারনেট বা Supabase সংযোগ পরীক্ষা করুন।"
+:"Check your internet or Supabase connection.";
+
+return error?.message||translations[currentLanguage].error;
+}
+
+async function goToDashboard(user){
+const {data:profile,error}=await db
+.from("profiles")
+.select("id,full_name,role,status")
+.eq("id",user.id)
+.single();
+
+if(error||!profile) throw new Error("NO_PROFILE");
+if(profile.status==="pending") throw new Error("PENDING");
+if(profile.status!=="active") throw new Error("BLOCKED");
+
+showMessage(translations[currentLanguage].success,"success");
+
+if(profile.role==="admin"){
+window.location.replace("admin.html");
+}else if(profile.role==="member"){
+window.location.replace("member.html");
+}else{
+throw new Error("BLOCKED");
+}
+}
+
+try{
+if(!window.supabase||!window.supabase.createClient){
+throw new Error("SUPABASE_SDK_MISSING");
+}
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+}catch(error){
+console.error("Supabase initialization:",error);
+showMessage(translations[currentLanguage].connection);
+}
+
+document.getElementById("loginForm").addEventListener("submit",async event=>{
+event.preventDefault();
+clearMessage();
+
+if(!db){
+showMessage(translations[currentLanguage].connection);
+return;
+}
+
+const email=document.getElementById("identity").value.trim().toLowerCase();
+const password=document.getElementById("password").value;
+
+if(!email||!password){
+showMessage(currentLanguage==="bn"?"ইমেইল ও পাসওয়ার্ড লিখুন।":"Enter email and password.");
+return;
+}
+
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+showMessage(translations[currentLanguage].invalid);
+return;
+}
+
+button.disabled=true;
+button.textContent=translations[currentLanguage].loginNotice;
+
+try{
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error) throw error;
+if(!data.user) throw new Error("LOGIN_USER_MISSING");
+
+await goToDashboard(data.user);
+
+}catch(error){
+console.error("Login error:",error);
+
+let msg=friendlyError(error);
+
+if(error.message==="NO_PROFILE") msg=translations[currentLanguage].noProfile;
+if(error.message==="PENDING") msg=translations[currentLanguage].pending;
+if(error.message==="BLOCKED") msg=translations[currentLanguage].blocked;
+
+showMessage(msg);
+
+if(["PENDING","BLOCKED","NO_PROFILE"].includes(error.message)){
+try{await db.auth.signOut();}catch(e){}
+}
+
+}finally{
+button.disabled=false;
+button.textContent=translations[currentLanguage].loginBtn;
+}
+});
+
+document.getElementById("forgot").addEventListener("click",async event=>{
+event.preventDefault();
+clearMessage();
+
+if(!db){
+showMessage(translations[currentLanguage].connection);
+return;
+}
+
+const email=document.getElementById("identity").value.trim().toLowerCase();
+
+if(!email||!email.includes("@")){
+showMessage(translations[currentLanguage].emailOnly);
+return;
+}
+
+try{
+const {error}=await db.auth.resetPasswordForEmail(email,{
+redirectTo:window.location.origin+"/smart-savings/reset-password.html"
+});
+
+if(error) throw error;
+
+showMessage(translations[currentLanguage].reset,"success");
+
+}catch(error){
+console.error("Password reset:",error);
+showMessage(friendlyError(error));
+}
+});
+
+(async()=>{
+if(!db)return;
+
+try{
+const {data,error}=await db.auth.getSession();
+if(error)throw error;
+
+if(data.session?.user){
+await goToDashboard(data.session.user);
+}
+}catch(error){
+console.error("Session check:",error);
+}
 })();
-</script>
 
+// Default language: English
+setLanguage("en");
+</script>
 </body>
 </html>

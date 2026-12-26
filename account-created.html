@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#061a12">
+<title>Account Created | SMART SAVINGS</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#061a12;
+  --card:rgba(12,39,27,.92);
+  --text:#f3fff8;
+  --muted:#9ab8a7;
+  --green:#16e69a;
+  --line:rgba(90,240,170,.22);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  color:var(--text);
+  font-family:Inter,"Noto Sans Bengali",sans-serif;
+  background:
+  radial-gradient(circle at 15% 10%,#00bd7820,transparent 40%),
+  radial-gradient(circle at 85% 90%,#008c6220,transparent 40%),
+  var(--bg);
+}
+.card{
+  width:100%;
+  max-width:470px;
+  padding:35px 28px;
+  text-align:center;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:28px;
+  box-shadow:0 25px 80px #0006,0 0 40px #00d88a12;
+  backdrop-filter:blur(20px);
+  animation:appear .6s ease;
+}
+@keyframes appear{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.logo{
+  width:65px;height:65px;
+  display:grid;place-items:center;
+  margin:0 auto 20px;
+  border-radius:20px;
+  background:linear-gradient(145deg,#d8ff54,#00c87d 65%,#007c50);
+  color:#073c29;
+  font-size:27px;
+  font-weight:900;
+  box-shadow:0 8px 30px #00d88a35;
+}
+.success-icon{
+  width:95px;height:95px;
+  margin:0 auto 22px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  border:2px solid #16e69a80;
+  background:#16e69a12;
+  color:var(--green);
+  font-size:48px;
+  box-shadow:0 0 35px #16e69a20;
+}
+h1{font-size:25px;font-weight:800;margin-bottom:10px}
+h1 span{color:var(--green)}
+.subtitle{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+  margin-bottom:25px;
+}
+.steps{
+  text-align:left;
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:#061b1390;
+  margin-bottom:22px;
+}
+.step{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:17px;
+}
+.step:last-child{margin-bottom:0}
+.step-icon{
+  width:32px;height:32px;
+  flex-shrink:0;
+  display:grid;place-items:center;
+  border-radius:10px;
+  background:#16e69a16;
+  color:var(--green);
+}
+.step strong{font-size:12px;display:block;margin-bottom:5px}
+.step p{font-size:11px;color:var(--muted);line-height:1.6}
+.notice{
+  padding:15px;
+  margin-bottom:22px;
+  border:1px solid #e6b84a45;
+  border-radius:13px;
+  background:#e6b84a10;
+  color:#f1d58c;
+  font-size:12px;
+  line-height:1.8;
+}
+.login-btn{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  height:49px;
+  border-radius:13px;
+  background:linear-gradient(110deg,#55f33e,#05d990);
+  color:#032719;
+  font-weight:800;
+  font-size:13px;
+  text-decoration:none;
+  transition:.25s;
+}
+.login-btn:hover{
+  transform:translateY(-3px);
+  box-shadow:0 10px 30px #00d88a35;
+}
+.footer{
+  margin-top:22px;
+  color:var(--muted);
+  font-size:10px;
+}
+.language{
+  margin-top:18px;
+  color:var(--green);
+  background:transparent;
+  border:1px solid var(--line);
+  padding:8px 18px;
+  border-radius:30px;
+  font-weight:700;
+}
+</style>
+</head>
+
+<body>
+<div class="card">
+
+  <div class="logo">SS</div>
+
+  <div class="success-icon">✓</div>
+
+  <h1 id="heading">Account <span>Created!</span></h1>
+
+  <p class="subtitle" id="subtitle">
+    Your registration request has been successfully received.
+    Please verify your email and wait for Admin approval.
+  </p>
+
+  <div class="steps">
+
+    <div class="step">
+      <div class="step-icon">✉</div>
+      <div>
+        <strong id="step1Title">1. Verify Your Email</strong>
+        <p id="step1Text">Open your email inbox and click the confirmation link sent by SMART SAVINGS.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-icon">⌛</div>
+      <div>
+        <strong id="step2Title">2. Wait for Admin Approval</strong>
+        <p id="step2Text">Our Admin will review and activate your new account.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-icon">✓</div>
+      <div>
+        <strong id="step3Title">3. Login to Your Account</strong>
+        <p id="step3Text">After email verification and Admin activation, you can login anytime.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="notice" id="notice">
+    Please remember: Email verification does not mean your account is activated.
+    You must wait for Admin approval.
+  </div>
+
+  <a class="login-btn" href="index.html" id="loginBtn">
+    GO TO LOGIN →
+  </a>
+
+  <button class="language" id="languageBtn" type="button">বাংলা দেখুন</button>
+
+  <div class="footer">
+    © 2026 SMART SAVINGS · Smart Savings Management
+  </div>
+
+</div>
+
+<script>
+let language="en";
+
+const bn={
+  heading:"অ্যাকাউন্ট তৈরি সফল হয়েছে!",
+  subtitle:"আপনার Registration Request সফলভাবে গ্রহণ করা হয়েছে। অনুগ্রহ করে ইমেইল Verify করুন এবং Admin Approval-এর জন্য অপেক্ষা করুন।",
+  step1Title:"১. ইমেইল Verify করুন",
+  step1Text:"আপনার ইমেইল Inbox খুলে SMART SAVINGS থেকে পাঠানো Confirmation Link-এ ক্লিক করুন।",
+  step2Title:"২. Admin Approval-এর জন্য অপেক্ষা করুন",
+  step2Text:"Admin আপনার নতুন অ্যাকাউন্ট যাচাই করে Active করবেন।",
+  step3Title:"৩. অ্যাকাউন্টে Login করুন",
+  step3Text:"ইমেইল Verify এবং Admin Approval সম্পন্ন হলে আপনি Login করতে পারবেন।",
+  notice:"মনে রাখবেন: Email Verification করলেই অ্যাকাউন্ট Active হবে না। Admin Approval প্রয়োজন।",
+  login:"লগইন পেজে যান →",
+  lang:"English দেখুন"
+};
+
+const en={
+  heading:'Account <span>Created!</span>',
+  subtitle:"Your registration request has been successfully received. Please verify your email and wait for Admin approval.",
+  step1Title:"1. Verify Your Email",
+  step1Text:"Open your email inbox and click the confirmation link sent by SMART SAVINGS.",
+  step2Title:"2. Wait for Admin Approval",
+  step2Text:"Our Admin will review and activate your new account.",
+  step3Title:"3. Login to Your Account",
+  step3Text:"After email verification and Admin activation, you can login anytime.",
+  notice:"Please remember: Email verification does not mean your account is activated. You must wait for Admin approval.",
+  login:"GO TO LOGIN →",
+  lang:"বাংলা দেখুন"
+};
+
+function setLanguage(lang){
+  language=lang;
+  const t=lang==="bn"?bn:en;
+  document.documentElement.lang=lang;
+  document.getElementById("heading").innerHTML=t.heading;
+  document.getElementById("subtitle").textContent=t.subtitle;
+  document.getElementById("step1Title").textContent=t.step1Title;
+  document.getElementById("step1Text").textContent=t.step1Text;
+  document.getElementById("step2Title").textContent=t.step2Title;
+  document.getElementById("step2Text").textContent=t.step2Text;
+  document.getElementById("step3Title").textContent=t.step3Title;
+  document.getElementById("step3Text").textContent=t.step3Text;
+  document.getElementById("notice").textContent=t.notice;
+  document.getElementById("loginBtn").textContent=t.login;
+  document.getElementById("languageBtn").textContent=t.lang;
+}
+document.getElementById("languageBtn").addEventListener("click",()=>{
+  setLanguage(language==="en"?"bn":"en");
+});
+</script>
+</body>
+</html>

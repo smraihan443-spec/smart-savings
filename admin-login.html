@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06170f">
+<title>SMART SAVINGS | Admin Portal</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+:root{
+ --bg:#06170f;
+ --surface:#0b2117;
+ --surface2:#102b1e;
+ --green:#19e9a0;
+ --green2:#00b77b;
+ --white:#f1fff8;
+ --muted:#91aa9b;
+ --border:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:25px 18px;
+ display:flex;align-items:center;justify-content:center;
+ font-family:Inter,"Noto Sans Bengali",sans-serif;
+ color:var(--white);
+ background:
+ radial-gradient(ellipse at 15% 10%,rgba(25,233,160,.13),transparent 38%),
+ radial-gradient(ellipse at 90% 90%,rgba(0,183,123,.11),transparent 38%),
+ linear-gradient(135deg,#04120b,#092116 55%,#04140c);
+}
+.glow{
+ position:fixed;width:300px;height:300px;border-radius:50%;
+ background:rgba(25,233,160,.07);filter:blur(85px);
+ pointer-events:none;
+}
+.glow.one{top:-130px;right:-100px}
+.glow.two{bottom:-130px;left:-100px}
+.container{position:relative;width:100%;max-width:470px}
+.language-row{display:flex;justify-content:flex-end;margin-bottom:20px}
+.language{
+ display:flex;gap:4px;padding:4px;
+ border:1px solid var(--border);
+ border-radius:30px;background:rgba(255,255,255,.04);
+}
+.language button{
+ border:0;border-radius:25px;padding:9px 16px;
+ background:transparent;color:var(--muted);
+ font-size:12px;font-weight:800;cursor:pointer;
+ transition:.2s;
+}
+.language button.active{
+ background:var(--green);color:#032417;
+ box-shadow:0 0 18px rgba(25,233,160,.22);
+}
+.brand{text-align:center;margin-bottom:28px}
+.logo{
+ width:82px;height:82px;margin:0 auto 17px;
+ display:grid;place-items:center;
+ border-radius:25px;
+ background:linear-gradient(145deg,#36f4b0,#078c5b);
+ color:#032417;font-size:37px;font-weight:900;
+ box-shadow:0 0 0 7px rgba(25,233,160,.05),0 0 42px rgba(25,233,160,.20);
+ position:relative;
+}
+.logo:after{
+ content:"";position:absolute;inset:-5px;
+ border:1px solid rgba(25,233,160,.22);border-radius:30px;
+}
+.brand h1{margin:0;font-size:27px;font-weight:800;letter-spacing:1.5px}
+.brand h1 span{color:var(--green)}
+.brand p{margin:9px 0 0;color:var(--muted);font-size:12px;letter-spacing:.3px}
+.card{
+ position:relative;overflow:hidden;
+ padding:31px 28px 27px;
+ border:1px solid rgba(25,233,160,.18);
+ border-radius:26px;
+ background:linear-gradient(145deg,rgba(13,43,29,.97),rgba(6,24,15,.98));
+ box-shadow:0 25px 85px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.04);
+}
+.card:before{
+ content:"";position:absolute;top:0;left:12%;right:12%;height:1px;
+ background:linear-gradient(90deg,transparent,var(--green),transparent);
+}
+.portal{
+ display:inline-flex;align-items:center;gap:9px;
+ padding:9px 13px;border-radius:30px;
+ color:var(--green);background:rgba(25,233,160,.075);
+ border:1px solid rgba(25,233,160,.15);
+ font-size:10px;font-weight:800;letter-spacing:1.1px;
+ margin-bottom:21px;
+}
+.pulse{
+ width:7px;height:7px;border-radius:50%;
+ background:var(--green);box-shadow:0 0 12px var(--green);
+}
+h2{font-size:25px;font-weight:800;margin:0 0 9px;letter-spacing:-.5px}
+.subtitle{font-size:13px;color:var(--muted);line-height:1.8;margin:0 0 27px}
+.field{margin-bottom:20px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:10px;color:#d9eee3}
+.inputbox{position:relative}
+.inputbox .field-icon{
+ position:absolute;left:16px;top:50%;transform:translateY(-50%);
+ color:#779b87;font-size:14px;pointer-events:none;
+}
+.inputbox input{
+ width:100%;height:56px;padding:0 48px;
+ border:1px solid rgba(255,255,255,.10);
+ border-radius:14px;background:rgba(0,0,0,.18);
+ color:var(--white);font-size:13px;font-family:inherit;
+ outline:none;transition:.25s;
+}
+.inputbox input:focus{
+ border-color:var(--green);
+ box-shadow:0 0 0 3px rgba(25,233,160,.09),0 0 20px rgba(25,233,160,.07);
+ background:rgba(0,0,0,.25);
+}
+.inputbox input::placeholder{color:#718d7e}
+.inputbox .password{padding-right:68px}
+.show{
+ position:absolute;right:14px;top:50%;transform:translateY(-50%);
+ border:0;background:none;color:var(--green);
+ font-size:11px;font-weight:800;cursor:pointer;
+}
+.login-btn{
+ width:100%;height:56px;margin-top:3px;
+ border:0;border-radius:14px;
+ background:linear-gradient(100deg,#25f0a8,#00b77b);
+ color:#032417;font-size:14px;font-weight:800;
+ font-family:inherit;cursor:pointer;
+ box-shadow:0 9px 28px rgba(25,233,160,.16);
+ transition:.25s;
+}
+.login-btn:hover{box-shadow:0 10px 35px rgba(25,233,160,.3);filter:brightness(1.06)}
+.login-btn:active{transform:scale(.975);box-shadow:0 0 32px rgba(25,233,160,.5)}
+.login-btn:disabled{opacity:.6;cursor:wait}
+.message{
+ display:none;margin-top:17px;padding:13px 14px;
+ border-radius:12px;font-size:12px;line-height:1.7;
+}
+.message.error{display:block;background:rgba(255,80,80,.09);border:1px solid rgba(255,100,100,.22);color:#ffaaaa}
+.message.success{display:block;background:rgba(25,233,160,.09);border:1px solid rgba(25,233,160,.22);color:#91ffcb}
+.security{
+ display:flex;gap:12px;align-items:flex-start;
+ padding:15px;margin-top:23px;
+ border:1px solid rgba(255,255,255,.055);
+ border-radius:14px;background:rgba(0,0,0,.13);
+}
+.lock{
+ flex:0 0 35px;width:35px;height:35px;
+ display:grid;place-items:center;border-radius:11px;
+ background:rgba(25,233,160,.09);color:var(--green);
+}
+.security strong{display:block;color:var(--green);font-size:11px;margin-bottom:5px}
+.security p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+.back{
+ display:block;text-align:center;margin-top:23px;
+ color:var(--muted);font-size:12px;text-decoration:none;transition:.2s;
+}
+.back:hover{color:var(--green)}
+footer{text-align:center;color:#617d6c;font-size:10px;margin-top:23px;line-height:1.9;letter-spacing:.2px}
+@media(max-width:390px){
+ body{padding:18px 14px}
+ .card{padding:25px 19px}
+ .brand h1{font-size:24px}
+ h2{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+<div class="glow one"></div>
+<div class="glow two"></div>
+
+<div class="container">
+
+ <div class="language-row">
+  <div class="language">
+   <button id="enBtn" class="active" type="button">EN</button>
+   <button id="bnBtn" type="button">BN</button>
+  </div>
+ </div>
+
+ <div class="brand">
+  <div class="logo">৳</div>
+  <h1>SMART <span>SAVINGS</span></h1>
+  <p data-i18n="brandSub">SMART SAVINGS MANAGEMENT PLATFORM</p>
+ </div>
+
+ <div class="card">
+
+  <div class="portal">
+   <span class="pulse"></span>
+   <span data-i18n="portal">ADMIN CONTROL PORTAL</span>
+  </div>
+
+  <h2 data-i18n="heading">Welcome Back, Admin</h2>
+  <p class="subtitle" data-i18n="subtitle">Sign in to your administrator account to securely manage your savings platform.</p>
+
+  <form id="loginForm">
+
+   <div class="field">
+    <label for="email" data-i18n="emailLabel">EMAIL ADDRESS</label>
+    <div class="inputbox">
+     <i class="fa-regular fa-envelope field-icon"></i>
+     <input id="email" type="email" placeholder="Enter your admin email" autocomplete="username" required>
+    </div>
+   </div>
+
+   <div class="field">
+    <label for="password" data-i18n="passwordLabel">PASSWORD</label>
+    <div class="inputbox">
+     <i class="fa-solid fa-lock field-icon"></i>
+     <input id="password" class="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+     <button class="show" id="togglePassword" type="button">SHOW</button>
+    </div>
+   </div>
+
+   <button class="login-btn" id="loginBtn" type="submit">
+    <span data-i18n="login">Sign In Securely</span>
+    <i class="fa-solid fa-arrow-right"></i>
+   </button>
+
+   <div id="message" class="message" role="alert"></div>
+  </form>
+
+  <div class="security">
+   <div class="lock"><i class="fa-solid fa-shield-halved"></i></div>
+   <div>
+    <strong data-i18n="secureTitle">SECURE ADMIN ACCESS</strong>
+    <p data-i18n="secureText">Your identity, administrator role and account status are verified before dashboard access is granted.</p>
+   </div>
+  </div>
+
+ </div>
+
+ <a class="back" href="index.html">
+  <i class="fa-solid fa-arrow-left"></i>
+  <span data-i18n="back">Back to Member Login</span>
+ </a>
+
+ <footer>
+  © 2026 SMART SAVINGS<br>
+  <span data-i18n="footer">Smart Savings Management · Your Secure Future</span>
+ </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL="https://njcalvkreyfalvjjigkb.supabase.co";
+const SUPABASE_KEY="sb_publishable_usapBjOhb5AT-7qpP1dfMA_NBAj5OyV";
+
+const $=id=>document.getElementById(id);
+const form=$("loginForm");
+const message=$("message");
+const loginBtn=$("loginBtn");
+
+let language="en";
+
+const words={
+ en:{
+  brandSub:"SMART SAVINGS MANAGEMENT PLATFORM",
+  portal:"ADMIN CONTROL PORTAL",
+  heading:"Welcome Back, Admin",
+  subtitle:"Sign in to your administrator account to securely manage your savings platform.",
+  emailLabel:"EMAIL ADDRESS",
+  passwordLabel:"PASSWORD",
+  emailPlaceholder:"Enter your admin email",
+  passwordPlaceholder:"Enter your password",
+  show:"SHOW",hide:"HIDE",
+  login:"Sign In Securely",
+  loading:"VERIFYING...",
+  secureTitle:"SECURE ADMIN ACCESS",
+  secureText:"Your identity, administrator role and account status are verified before dashboard access is granted.",
+  back:"Back to Member Login",
+  footer:"Smart Savings Management · Your Secure Future",
+  noAccess:"Access denied. This account is not an active administrator.",
+  notConfirmed:"Your email has not been verified yet.",
+  invalid:"Incorrect email address or password.",
+  failed:"Login failed. Please try again.",
+  success:"Authentication successful. Opening dashboard...",
+  network:"Supabase could not load. Check your internet connection and refresh."
+ },
+ bn:{
+  brandSub:"স্মার্ট সঞ্চয় ব্যবস্থাপনা প্ল্যাটফর্ম",
+  portal:"অ্যাডমিন কন্ট্রোল পোর্টাল",
+  heading:"স্বাগতম, অ্যাডমিন",
+  subtitle:"আপনার অ্যাডমিন অ্যাকাউন্ট দিয়ে নিরাপদে প্রবেশ করে সম্পূর্ণ সঞ্চয় ব্যবস্থাপনা নিয়ন্ত্রণ করুন।",
+  emailLabel:"ইমেইল ঠিকানা",
+  passwordLabel:"পাসওয়ার্ড",
+  emailPlaceholder:"আপনার অ্যাডমিন ইমেইল লিখুন",
+  passwordPlaceholder:"আপনার পাসওয়ার্ড লিখুন",
+  show:"দেখুন",hide:"লুকান",
+  login:"নিরাপদে প্রবেশ করুন",
+  loading:"যাচাই করা হচ্ছে...",
+  secureTitle:"নিরাপদ অ্যাডমিন প্রবেশ",
+  secureText:"ড্যাশবোর্ডে প্রবেশের আগে আপনার পরিচয়, অ্যাডমিন রোল এবং অ্যাকাউন্টের অবস্থা যাচাই করা হবে।",
+  back:"মেম্বার লগইনে ফিরে যান",
+  footer:"স্মার্ট সঞ্চয় ব্যবস্থাপনা · আপনার নিরাপদ ভবিষ্যৎ",
+  noAccess:"প্রবেশের অনুমতি নেই। এই অ্যাকাউন্টটি সক্রিয় অ্যাডমিন নয়।",
+  notConfirmed:"আপনার ইমেইল এখনো যাচাই করা হয়নি।",
+  invalid:"ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।",
+  failed:"লগইন করা যায়নি। আবার চেষ্টা করুন।",
+  success:"যাচাই সফল হয়েছে। ড্যাশবোর্ড খুলছে...",
+  network:"Supabase লোড হয়নি। ইন্টারনেট পরীক্ষা করে পেজ রিফ্রেশ করুন।"
+ }
+};
+
+function t(key){return words[language][key]||key}
+
+function applyLanguage(lang){
+ language=lang;
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  el.textContent=t(el.dataset.i18n);
+ });
+ $("email").placeholder=t("emailPlaceholder");
+ $("password").placeholder=t("passwordPlaceholder");
+ $("togglePassword").textContent=$("password").type==="password"?t("show"):t("hide");
+ $("enBtn").classList.toggle("active",lang==="en");
+ $("bnBtn").classList.toggle("active",lang==="bn");
+ if(loginBtn.disabled)loginBtn.querySelector("span").textContent=t("loading");
+}
+
+$("enBtn").addEventListener("click",()=>applyLanguage("en"));
+$("bnBtn").addEventListener("click",()=>applyLanguage("bn"));
+
+$("togglePassword").addEventListener("click",()=>{
+ const field=$("password");
+ field.type=field.type==="password"?"text":"password";
+ $("togglePassword").textContent=t(field.type==="password"?"show":"hide");
+});
+
+function showMessage(text,type="error"){
+ message.textContent=text;
+ message.className="message "+type;
+}
+
+function setLoading(loading){
+ loginBtn.disabled=loading;
+ loginBtn.querySelector("span").textContent=loading?t("loading"):t("login");
+}
+
+if(!window.supabase){
+ showMessage(t("network"));
+}else{
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+ async function verifyAdmin(user){
+  if(!user)return false;
+  const {data,error}=await db
+   .from("profiles")
+   .select("id,full_name,role,status")
+   .eq("id",user.id)
+   .maybeSingle();
+
+  if(error)throw error;
+  return !!(data&&data.role==="admin"&&data.status==="active");
+ }
+
+ (async()=>{
+  try{
+   const {data:{session}}=await db.auth.getSession();
+   if(session&&await verifyAdmin(session.user)){
+    location.replace("admin.html");
+   }
+  }catch(error){
+   console.error("Session check:",error);
+  }
+ })();
+
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  message.className="message";
+  setLoading(true);
+
+  try{
+   const {data,error}=await db.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+   });
+   if(error)throw error;
+
+   const allowed=await verifyAdmin(data.user);
+
+   if(!allowed){
+    await db.auth.signOut();
+    showMessage(t("noAccess"));
+    setLoading(false);
+    return;
+   }
+
+   showMessage(t("success"),"success");
+   setTimeout(()=>location.replace("admin.html"),600);
+
+  }catch(error){
+   console.error(error);
+   let msg=t("failed");
+   if(error.message&&error.message.toLowerCase().includes("email not confirmed")){
+    msg=t("notConfirmed");
+   }else if(error.message&&error.message.toLowerCase().includes("invalid login")){
+    msg=t("invalid");
+   }
+   showMessage(msg);
+   setLoading(false);
+  }
+ });
+}
+</script>
+</body>
+</html>
