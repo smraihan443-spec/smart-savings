@@ -1078,316 +1078,618 @@ $("logoutBtn").addEventListener("click",()=>{
  });
 });
 
+
+
 /* ==========================================
-   PDF GENERATOR
-   PDF Preview + Download
+   COMPLETE PDF GENERATOR
+   Professional Member Details
+   PDF Preview + Download + Print
+   A4 Landscape
    ========================================== */
 
+
+/* BUILD REPORT HTML */
+
 function buildReportHTML(title,bodyContent){
+
  const isBn=currentLang==="bn";
 
+ const memberName=safe(profile?.full_name||"Member");
+ const phone=safe(profile?.phone||"-");
+ const email=safe(currentUser?.email||"-");
+
+ const rawStatus=String(profile?.status||"active").toLowerCase();
+
+ const accountStatus=safe(
+  rawStatus==="active"
+   ?(isBn?"সক্রিয়":"Active")
+   :profile?.status||"-"
+ );
+
+ const memberId=safe(currentUser?.id||"-");
+ const joinedDate=dateText(profile?.created_at);
+
  return `
- <div style="font-family:'Noto Sans Bengali',Arial,sans-serif;color:#15251b;background:#ffffff;padding:30px;width:100%;box-sizing:border-box">
-  <div style="text-align:center;border-bottom:2px solid #079b64;padding-bottom:16px;margin-bottom:20px">
-   <h1 style="font-size:24px;margin:0;color:#08784f">SMART SAVINGS</h1>
-   <p style="font-size:12px;margin:6px 0;color:#52675b">${isBn?"স্মার্ট সঞ্চয় ব্যবস্থাপনা":"Smart Savings Management"}</p>
-   <h2 style="font-size:18px;margin:12px 0 0">${safe(title)}</h2>
+ <div style="
+  font-family:'Noto Sans Bengali',Arial,sans-serif;
+  color:#15251b;
+  background:#ffffff;
+  padding:30px;
+  width:100%;
+  box-sizing:border-box;
+ ">
+
+  <!-- SMART SAVINGS HEADER -->
+
+  <div style="
+   text-align:center;
+   padding-bottom:13px;
+   border-bottom:2px solid #079b64;
+   margin-bottom:17px;
+  ">
+   <h1 style="
+    font-size:25px;
+    margin:0;
+    color:#08784f;
+    letter-spacing:.5px;
+   ">
+    SMART SAVINGS
+   </h1>
+
+   <p style="
+    font-size:11px;
+    margin:5px 0 0;
+    color:#52675b;
+   ">
+    ${isBn?"স্মার্ট সঞ্চয় ব্যবস্থাপনা":"Smart Savings Management"}
+   </p>
   </div>
 
-  <div style="font-size:12px;line-height:2;margin-bottom:20px">
-   <b>${isBn?"সদস্যের নাম":"Member Name"}:</b> ${safe(profile?.full_name||"Member")}<br>
-   <b>Email:</b> ${safe(currentUser?.email||"-")}<br>
-   <b>${isBn?"প্রস্তুতের তারিখ":"Generated Date"}:</b> ${new Date().toLocaleDateString(isBn?"bn-BD":"en-GB")}
+
+  <!-- PROFESSIONAL MEMBER DETAILS - NO BOX -->
+
+  <div style="
+   margin-bottom:23px;
+   padding:0 2px;
+  ">
+
+   <div style="
+    font-size:11px;
+    font-weight:800;
+    color:#08784f;
+    margin-bottom:11px;
+    letter-spacing:.4px;
+   ">
+    ${isBn?"সদস্যের পরিচিতি":"MEMBER DETAILS"}
+   </div>
+
+   <table style="
+    width:100%;
+    border-collapse:collapse;
+    font-size:11px;
+    color:#263b2e;
+   ">
+
+    <tr>
+
+     <td style="width:50%;padding:6px 8px 6px 0;">
+      <span style="color:#718176;">
+       ${isBn?"সদস্যের নাম":"Member Name"}:
+      </span>
+      <strong>${memberName}</strong>
+     </td>
+
+     <td style="width:50%;padding:6px 0 6px 8px;">
+      <span style="color:#718176;">
+       ${isBn?"মোবাইল নম্বর":"Mobile Number"}:
+      </span>
+      <strong>${phone}</strong>
+     </td>
+
+    </tr>
+
+    <tr>
+
+     <td style="padding:6px 8px 6px 0;">
+      <span style="color:#718176;">
+       ${isBn?"ইমেইল ঠিকানা":"Email Address"}:
+      </span>
+      <strong>${email}</strong>
+     </td>
+
+     <td style="padding:6px 0 6px 8px;">
+      <span style="color:#718176;">
+       ${isBn?"অ্যাকাউন্টের অবস্থা":"Account Status"}:
+      </span>
+      <strong style="color:#079b64;">
+       ${accountStatus}
+      </strong>
+     </td>
+
+    </tr>
+
+    <tr>
+
+     <td style="padding:6px 8px 6px 0;">
+      <span style="color:#718176;">
+       ${isBn?"সদস্য আইডি":"Member ID"}:
+      </span>
+      <strong style="font-size:10px;">
+       ${memberId}
+      </strong>
+     </td>
+
+     <td style="padding:6px 0 6px 8px;">
+      <span style="color:#718176;">
+       ${isBn?"নিবন্ধনের তারিখ":"Registration Date"}:
+      </span>
+      <strong>${joinedDate}</strong>
+     </td>
+
+    </tr>
+
+   </table>
+
+   <div style="
+    height:1px;
+    background:#dce7df;
+    margin-top:12px;
+   "></div>
+
   </div>
+
+
+  <!-- REPORT TITLE -->
+
+  <div style="
+   text-align:center;
+   margin-bottom:20px;
+  ">
+
+   <h2 style="
+    font-size:19px;
+    margin:0;
+    color:#15251b;
+   ">
+    ${safe(title)}
+   </h2>
+
+   <p style="
+    font-size:10px;
+    color:#65756b;
+    margin-top:7px;
+   ">
+    ${isBn?"প্রস্তুতের তারিখ":"Generated Date"}:
+    ${new Date().toLocaleDateString(isBn?"bn-BD":"en-GB")}
+   </p>
+
+  </div>
+
+
+  <!-- REPORT CONTENT -->
 
   ${bodyContent}
 
-  <div style="margin-top:35px;padding-top:12px;border-top:1px solid #ddd;text-align:center;font-size:10px;color:#65756b">
-   SMART SAVINGS · ${isBn?"আজ সঞ্চয় • আগামীতে সমৃদ্ধি":"Save Today • Prosper Tomorrow"}
+
+  <!-- FOOTER -->
+
+  <div style="
+   margin-top:35px;
+   padding-top:12px;
+   border-top:1px solid #ddd;
+   text-align:center;
+   font-size:10px;
+   color:#65756b;
+  ">
+   SMART SAVINGS ·
+   ${isBn?"আজ সঞ্চয় • আগামীতে সমৃদ্ধি":"Save Today • Prosper Tomorrow"}
   </div>
+
  </div>`;
 }
 
+
+/* REPORT TABLE */
+
 function reportTable(headers,rows){
+
  return `
- <table style="width:100%;min-width:0;border-collapse:collapse;font-size:11px;color:#15251b">
+ <table style="
+  width:100%;
+  border-collapse:collapse;
+  font-size:11px;
+  color:#15251b;
+ ">
+
   <thead>
    <tr>
-    ${headers.map(h=>`<th style="background:#eaf7ef;border:1px solid #cbd9cf;padding:10px;text-align:left">${safe(h)}</th>`).join("")}
+    ${headers.map(h=>`
+     <th style="
+      background:#eaf7ef;
+      border:1px solid #cbd9cf;
+      padding:10px;
+      text-align:left;
+     ">
+      ${safe(h)}
+     </th>
+    `).join("")}
    </tr>
   </thead>
+
   <tbody>
+
    ${rows.map(row=>`
     <tr>
-     ${row.map(cell=>`<td style="border:1px solid #d8e1da;padding:10px;vertical-align:top;overflow-wrap:anywhere">${safe(cell)}</td>`).join("")}
+     ${row.map(cell=>`
+      <td style="
+       border:1px solid #d8e1da;
+       padding:10px;
+       vertical-align:top;
+       overflow-wrap:anywhere;
+      ">
+       ${safe(cell)}
+      </td>
+     `).join("")}
     </tr>
    `).join("")}
+
   </tbody>
+
  </table>`;
 }
 
-async function createPDF(title,html,fileName){
 
- if(typeof html2pdf==="undefined"){
-  showToast(tr("pdfError")+" PDF library not loaded.");
-  return;
+/* STANDALONE PDF PREVIEW PAGE */
+
+function reportDocumentHTML(title,content,fileName){
+
+ const isBn=currentLang==="bn";
+
+ return `
+ <!DOCTYPE html>
+ <html lang="${isBn?"bn":"en"}">
+
+ <head>
+
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+
+ <title>${safe(title)}</title>
+
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"><\/script>
+
+ <style>
+
+ *{
+  box-sizing:border-box;
  }
 
- // Popup আগে খোলা হচ্ছে, যাতে browser popup block না করে।
- const popup=window.open("about:blank","_blank");
+ body{
+  margin:0;
+  padding:0;
+  background:#edf2ee;
+  color:#15251b;
+  font-family:Inter,"Noto Sans Bengali",Arial,sans-serif;
+ }
 
- if(!popup){
+ .toolbar{
+  position:sticky;
+  top:0;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:13px 20px;
+  background:#073b29;
+  color:white;
+  box-shadow:0 4px 15px #0002;
+ }
+
+ .toolbar strong{
+  font-size:14px;
+  letter-spacing:.5px;
+ }
+
+ .toolbar-actions{
+  display:flex;
+  gap:9px;
+ }
+
+ .toolbar button{
+  border:0;
+  border-radius:9px;
+  padding:11px 16px;
+  background:#20e69a;
+  color:#052719;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+ }
+
+ .toolbar button:disabled{
+  opacity:.6;
+  cursor:wait;
+ }
+
+ .toolbar .print-btn{
+  background:#ffffff;
+  color:#073b29;
+ }
+
+ .status{
+  text-align:center;
+  padding:10px;
+  color:#08784f;
+  font-size:12px;
+  font-weight:700;
+ }
+
+ #pdfContent{
+  width:100%;
+  max-width:1100px;
+  margin:22px auto;
+  padding:25px;
+  background:#fff;
+  box-shadow:0 5px 25px #0001;
+ }
+
+ #pdfContent table{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:auto;
+ }
+
+ #pdfContent tr{
+  page-break-inside:avoid;
+  break-inside:avoid;
+ }
+
+ #pdfContent th,
+ #pdfContent td{
+  overflow-wrap:anywhere;
+ }
+
+ @media(max-width:600px){
+
+  .toolbar{
+   padding:10px;
+   flex-wrap:wrap;
+  }
+
+  .toolbar strong{
+   font-size:11px;
+  }
+
+  .toolbar button{
+   padding:10px;
+   font-size:10px;
+  }
+
+  #pdfContent{
+   margin:10px auto;
+   padding:12px;
+  }
+
+ }
+
+ @media print{
+
+  body{
+   background:#fff;
+  }
+
+  .toolbar,
+  .status{
+   display:none!important;
+  }
+
+  #pdfContent{
+   width:100%;
+   max-width:none;
+   margin:0;
+   padding:0;
+   box-shadow:none;
+  }
+
+  @page{
+   size:A4 landscape;
+   margin:8mm;
+  }
+
+ }
+
+ </style>
+
+ </head>
+
+ <body>
+
+ <div class="toolbar">
+
+  <strong>SMART SAVINGS · PDF DOCUMENT</strong>
+
+  <div class="toolbar-actions">
+
+   <button class="print-btn" id="printBtn">
+    ${isBn?"প্রিন্ট":"Print"}
+   </button>
+
+   <button id="downloadBtn">
+    ${isBn?"PDF ডাউনলোড":"Download PDF"}
+   </button>
+
+  </div>
+
+ </div>
+
+
+ <div class="status" id="pdfStatus">
+  ${isBn?"PDF প্রস্তুত হচ্ছে...":"Preparing PDF..."}
+ </div>
+
+
+ <div id="pdfContent">
+  ${content}
+ </div>
+
+
+ <script>
+
+ (function(){
+
+  const fileName=${JSON.stringify(fileName)};
+  const isBn=${JSON.stringify(isBn)};
+
+  const downloadBtn=document.getElementById("downloadBtn");
+  const printBtn=document.getElementById("printBtn");
+  const status=document.getElementById("pdfStatus");
+  const element=document.getElementById("pdfContent");
+
+
+  /* PRINT */
+
+  printBtn.addEventListener("click",function(){
+   window.print();
+  });
+
+
+  /* DOWNLOAD PDF */
+
+  downloadBtn.addEventListener("click",async function(){
+
+   if(typeof window.html2pdf!=="function"){
+
+    status.textContent=isBn
+     ?"PDF লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।"
+     :"PDF library could not load. Please check your internet connection.";
+
+    return;
+   }
+
+   downloadBtn.disabled=true;
+
+   status.textContent=isBn
+    ?"PDF তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন..."
+    :"Generating PDF, please wait...";
+
+   try{
+
+    if(document.fonts&&document.fonts.ready){
+     await document.fonts.ready;
+    }
+
+    await new Promise(resolve=>setTimeout(resolve,300));
+
+    await window.html2pdf()
+     .set({
+
+      margin:[8,8,8,8],
+
+      filename:fileName,
+
+      image:{
+       type:"jpeg",
+       quality:0.98
+      },
+
+      html2canvas:{
+       scale:2,
+       useCORS:true,
+       allowTaint:false,
+       backgroundColor:"#ffffff",
+       scrollY:0,
+       logging:false
+      },
+
+      jsPDF:{
+       unit:"mm",
+       format:"a4",
+       orientation:"landscape",
+       compress:true
+      },
+
+      pagebreak:{
+       mode:["css","legacy"],
+       avoid:["tr"]
+      }
+
+     })
+     .from(element)
+     .save();
+
+    status.textContent=isBn
+     ?"PDF সফলভাবে ডাউনলোড হয়েছে।"
+     :"PDF downloaded successfully.";
+
+   }catch(error){
+
+    console.error("PDF download error:",error);
+
+    status.textContent=(isBn
+     ?"PDF তৈরি করা যায়নি: "
+     :"PDF generation failed: ")+(error.message||"");
+
+   }finally{
+
+    downloadBtn.disabled=false;
+
+   }
+
+  });
+
+
+  status.textContent=isBn
+   ?"PDF ডকুমেন্ট প্রস্তুত। Download PDF চাপুন।"
+   :"PDF document is ready. Click Download PDF.";
+
+ })();
+
+ <\/script>
+
+ </body>
+ </html>`;
+}
+
+
+/* OPEN PDF DOCUMENT WINDOW */
+
+function openDocumentWindow(html){
+
+ const win=window.open("","_blank");
+
+ if(!win){
+
   showToast(currentLang==="bn"
    ?"PDF খোলার জন্য Popup অনুমতি দিন।"
    :"Please allow popups to open PDF.");
-  return;
+
+  return false;
  }
 
- popup.document.open();
- popup.document.write(`
- <!DOCTYPE html>
- <html>
- <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${safe(title)}</title>
-  <style>
-   *{box-sizing:border-box}
-   body{
-    margin:0;
-    background:#eef3ef;
-    font-family:Arial,sans-serif;
-    color:#173326;
-   }
-   .bar{
-    position:sticky;
-    top:0;
-    z-index:10;
-    background:#073b29;
-    color:white;
-    padding:12px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-   }
-   .bar button{
-    border:0;
-    border-radius:8px;
-    padding:11px 14px;
-    background:#20e69a;
-    color:#052719;
-    font-weight:800;
-    font-size:12px;
-   }
-   .status{
-    text-align:center;
-    padding:25px 12px;
-    font-size:13px;
-   }
-   iframe{
-    display:block;
-    width:100%;
-    height:calc(100vh - 58px);
-    border:0;
-    background:white;
-   }
-   .open-link{
-    display:none;
-    margin:12px;
-    padding:12px;
-    text-align:center;
-    background:#073b29;
-    color:white;
-    border-radius:9px;
-    text-decoration:none;
-    font-size:12px;
-    font-weight:700;
-   }
-  </style>
- </head>
- <body>
-  <div class="bar">
-   <strong>SMART SAVINGS PDF</strong>
-   <button id="downloadBtn" disabled>
-    ${currentLang==="bn"?"তৈরি হচ্ছে...":"Preparing..."}
-   </button>
-  </div>
-  <div class="status" id="pdfStatus">
-   ${safe(tr("pdfLoading"))}
-  </div>
-  <iframe id="pdfFrame" style="display:none"></iframe>
-  <a class="open-link" id="openPdfLink" target="_blank">
-   ${currentLang==="bn"?"PDF খুলুন":"Open PDF"}
-  </a>
- </body>
- </html>
- `);
- popup.document.close();
+ win.document.open();
+ win.document.write(html);
+ win.document.close();
 
- showToast(tr("pdfLoading"));
-
- // PDF content আলাদা DOM element-এ তৈরি হবে।
- const holder=document.createElement("div");
-
- holder.style.cssText=[
-  "position:absolute",
-  "left:-10000px",
-  "top:0",
-  "width:794px",
-  "min-height:1123px",
-  "padding:0",
-  "margin:0",
-  "background:#ffffff",
-  "color:#15251b",
-  "display:block",
-  "visibility:visible",
-  "opacity:1",
-  "overflow:visible",
-  "z-index:9999",
-  "box-sizing:border-box"
- ].join(";");
-
- holder.innerHTML=html;
- document.body.appendChild(holder);
-
- let pdfUrl=null;
-
- try{
-
-  // Font load হওয়ার জন্য অপেক্ষা।
-  if(document.fonts&&document.fonts.ready){
-   await document.fonts.ready;
-  }
-
-  // DOM render হওয়ার জন্য অপেক্ষা।
-  await new Promise(resolve=>setTimeout(resolve,500));
-
-  const options={
-   margin:[10,10,10,10],
-
-   filename:fileName,
-
-   image:{
-    type:"jpeg",
-    quality:0.98
-   },
-
-   html2canvas:{
-    scale:2,
-    useCORS:true,
-    allowTaint:false,
-    backgroundColor:"#ffffff",
-    logging:false,
-    width:794,
-    windowWidth:794,
-    scrollX:0,
-    scrollY:0,
-    removeContainer:true
-   },
-
-   jsPDF:{
-    unit:"mm",
-    format:"a4",
-    orientation:"portrait",
-    compress:true
-   },
-
-   pagebreak:{
-    mode:["css","legacy"],
-    avoid:["tr","th"]
-   }
-  };
-
-  // PDF তৈরি।
-  const worker=html2pdf()
-   .set(options)
-   .from(holder)
-   .toPdf();
-
-  const pdf=await worker.get("pdf");
-
-  if(!pdf){
-   throw new Error("PDF document was not created.");
-  }
-
-  const blob=pdf.output("blob");
-
-  if(!blob||blob.size<1000){
-   throw new Error("Generated PDF is empty.");
-  }
-
-  pdfUrl=URL.createObjectURL(blob);
-
-  // Preview frame।
-  const frame=popup.document.getElementById("pdfFrame");
-  const status=popup.document.getElementById("pdfStatus");
-  const downloadBtn=popup.document.getElementById("downloadBtn");
-  const openLink=popup.document.getElementById("openPdfLink");
-
-  if(!frame||!downloadBtn){
-   throw new Error("PDF preview window unavailable.");
-  }
-
-  frame.src=pdfUrl;
-  frame.style.display="block";
-
-  status.style.display="none";
-
-  // Download button।
-  downloadBtn.disabled=false;
-  downloadBtn.textContent=currentLang==="bn"
-   ?"PDF ডাউনলোড"
-   :"Download PDF";
-
-  downloadBtn.onclick=()=>{
-   const link=popup.document.createElement("a");
-   link.href=pdfUrl;
-   link.download=fileName;
-   popup.document.body.appendChild(link);
-   link.click();
-   link.remove();
-  };
-
-  // PDF আলাদা করে খোলার বিকল্প।
-  if(openLink){
-   openLink.href=pdfUrl;
-   openLink.style.display="block";
-  }
-
-  showToast(currentLang==="bn"
-   ?"PDF সফলভাবে তৈরি হয়েছে।"
-   :"PDF generated successfully.");
-
-  // Preview window বন্ধ হলে memory release।
-  popup.addEventListener("beforeunload",()=>{
-   if(pdfUrl){
-    URL.revokeObjectURL(pdfUrl);
-    pdfUrl=null;
-   }
-  });
-
- }catch(error){
-
-  console.error("PDF generation error:",error);
-
-  try{
-   const status=popup.document.getElementById("pdfStatus");
-
-   if(status){
-    status.style.display="block";
-    status.textContent=tr("pdfError")+" "+(error.message||"");
-   }
-  }catch(e){
-   popup.close();
-  }
-
-  showToast(tr("pdfError")+" "+(error.message||""));
-
- }finally{
-  holder.remove();
- }
+ return true;
 }
+
+
+/* CREATE PDF */
+
+function createPDF(title,html,fileName){
+
+ const documentHTML=reportDocumentHTML(
+  title,
+  html,
+  fileName
+ );
+
+ return openDocumentWindow(documentHTML);
+}
+
 
 /* SAVINGS STATEMENT PDF */
 
@@ -1400,30 +1702,38 @@ function openSavingsPDF(){
   .reduce((sum,r)=>sum+Number(r.amount||0),0);
 
  const rows=[
+
   [
    isBn?"মোট অনুমোদিত জমা":"Total Approved Deposits",
    money(totalSavings)
   ],
+
   [
    isBn?"অনুমোদিত উত্তোলন":"Approved Withdrawals",
    money(totalWithdraw)
   ],
+
   [
    isBn?"অপেক্ষমাণ উত্তোলন আবেদন":"Pending Withdrawal Requests",
    money(pendingAmount)
   ],
+
   [
    isBn?"বর্তমান ব্যালেন্স":"Available Balance",
    money(availableBalance)
   ]
+
  ];
 
  const body=reportTable(
+
   [
    isBn?"বিবরণ":"Description",
    isBn?"পরিমাণ":"Amount"
   ],
+
   rows
+
  );
 
  const title=isBn
@@ -1437,6 +1747,7 @@ function openSavingsPDF(){
  );
 }
 
+
 /* DEPOSIT HISTORY PDF */
 
 function printDepositHistory(){
@@ -1444,18 +1755,29 @@ function printDepositHistory(){
  const list=approvedDeposits();
 
  const rows=list.map(d=>[
+
   dateText(d.deposited_at),
   money(d.amount),
   d.note||tr("noNote"),
   String(d.id).slice(0,8)
+
  ]);
 
  const body=rows.length
+
   ?reportTable(
-    [tr("date"),tr("amount"),tr("note"),tr("id")],
+    [
+     tr("date"),
+     tr("amount"),
+     tr("note"),
+     tr("id")
+    ],
     rows
    )
-  :`<p style="padding:20px;color:#52675b">${tr("noDeposits")}</p>`;
+
+  :`<p style="padding:20px;color:#52675b">
+    ${tr("noDeposits")}
+   </p>`;
 
  const title=currentLang==="bn"
   ?"জমার ইতিহাস"
@@ -1468,17 +1790,19 @@ function printDepositHistory(){
  );
 }
 
-/* WITHDRAWAL HISTORY PDF
-   Pending/Approved/Rejected সব আবেদন দেখাবে।
-   Total Withdraw-এ শুধু approved withdrawal হিসাব হবে।
-*/
+
+/* WITHDRAWAL HISTORY PDF */
 
 function printWithdrawalHistory(){
 
  const rows=requests.map(r=>[
+
   dateText(r.created_at||r.reviewed_at),
+
   money(r.amount),
+
   r.note||tr("noNote"),
+
   currentLang==="bn"
    ?({
       pending:"অপেক্ষমাণ",
@@ -1486,14 +1810,24 @@ function printWithdrawalHistory(){
       rejected:"বাতিল"
      }[String(r.status||"pending").toLowerCase()]||r.status)
    :(r.status||"pending")
+
  ]);
 
  const body=rows.length
+
   ?reportTable(
-    [tr("date"),tr("amount"),tr("note"),tr("status")],
+    [
+     tr("date"),
+     tr("amount"),
+     tr("note"),
+     tr("status")
+    ],
     rows
    )
-  :`<p style="padding:20px;color:#52675b">${tr("noWithdrawals")}</p>`;
+
+  :`<p style="padding:20px;color:#52675b">
+    ${tr("noWithdrawals")}
+   </p>`;
 
  const title=currentLang==="bn"
   ?"উত্তোলনের ইতিহাস"
@@ -1506,10 +1840,15 @@ function printWithdrawalHistory(){
  );
 }
 
+
+/* GLOBAL FUNCTIONS */
+
 window.openSavingsPDF=openSavingsPDF;
 window.printDepositHistory=printDepositHistory;
 window.printWithdrawalHistory=printWithdrawalHistory;
 window.goTo=goTo;
+
+
 
 /* SESSION CHANGES */
 
