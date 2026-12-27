@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -757,6 +758,7 @@ try{
 }catch(e){}
 
 /* PROFILE PICTURE */
+
 function renderAvatar(path){
  const img=$("avatarImage");
  const fallback=$("avatarFallback");
@@ -800,8 +802,9 @@ function renderProfile(){
 
 /* BALANCE CALCULATION
    Pending requests are NOT deducted.
-   Only records in withdrawals table are counted as paid withdrawals.
+   Only approved withdrawal records are deducted.
 */
+
 function calculateTotals(){
  const depositSum=deposits.reduce((s,d)=>s+Number(d.amount||0),0);
 
@@ -813,8 +816,6 @@ function calculateTotals(){
  const withdrawalSum=approvedWithdrawals.reduce((s,w)=>s+Number(w.amount||0),0);
 
  totalSavings=Math.max(0,depositSum-withdrawalSum);
-
- // Pending request does not reduce member's actual balance.
  availableBalance=totalSavings;
 
  const now=new Date();
@@ -872,6 +873,7 @@ function renderAll(){
 }
 
 /* COMMUNITY TOTALS - READ ONLY RPC */
+
 async function loadCommunitySummary(){
  const {data,error}=await db.rpc("get_public_savings_summary");
  if(error){
@@ -890,6 +892,7 @@ async function loadCommunitySummary(){
 }
 
 /* LOAD MEMBER DATA */
+
 async function loadMemberData(){
  const [profileResult,depositResult,requestResult,withdrawalResult]=await Promise.all([
   db.from("profiles").select("*").eq("id",currentUser.id).single(),
@@ -920,6 +923,7 @@ async function loadMemberData(){
 }
 
 /* ACCOUNT DELETION */
+
 async function loadDeletionRequests(){
  const {data,error}=await db.from("account_deletion_requests")
   .select("*").eq("member_id",currentUser.id)
@@ -1006,6 +1010,7 @@ async function cancelDeletionRequest(){
 }
 
 /* START APP */
+
 async function startApp(){
  showLoading(true);
  try{
@@ -1054,6 +1059,7 @@ async function startApp(){
    এখানে শুধু request তৈরি হবে।
    কোনো withdrawals row তৈরি হবে না এবং balance কমবে না।
 */
+
 $("withdrawForm").addEventListener("submit",async event=>{
  event.preventDefault();
 
@@ -1096,6 +1102,7 @@ $("withdrawForm").addEventListener("submit",async event=>{
 });
 
 /* PROFILE PICTURE UPLOAD */
+
 $("avatarInput").addEventListener("change",async event=>{
  const file=event.target.files[0];
  if(!file)return;
@@ -1139,6 +1146,7 @@ $("avatarInput").addEventListener("change",async event=>{
 });
 
 /* LOGOUT */
+
 $("logoutBtn").addEventListener("click",()=>{
  closeDrawer();
  showConfirm(tr("logoutTitle"),tr("logoutMessage"),async()=>{
@@ -1153,132 +1161,346 @@ $("logoutBtn").addEventListener("click",()=>{
  });
 });
 
-/* PDF GENERATOR */
+/* ==========================================
+   PDF GENERATOR - WHITE PAGE ISSUE FIXED
+   ========================================== */
+
 function buildReportHTML(title,bodyContent){
+
  const isBn=currentLang==="bn";
+
  return `
- <div style="font-family:'Noto Sans Bengali',Arial,sans-serif;color:#15251b;background:#fff;padding:25px;width:100%">
-  <div style="text-align:center;border-bottom:2px solid #079b64;padding-bottom:16px;margin-bottom:20px">
-   <h1 style="font-size:23px;margin:0;color:#08784f">SMART SAVINGS</h1>
-   <p style="font-size:12px;margin:6px 0;color:#52675b">${isBn?"স্মার্ট সঞ্চয় ব্যবস্থাপনা":"Smart Savings Management"}</p>
-   <h2 style="font-size:17px;margin:12px 0 0">${title}</h2>
+ <div style="
+   font-family:'Noto Sans Bengali',Arial,sans-serif;
+   color:#15251b;
+   background:#ffffff;
+   padding:30px;
+   width:100%;
+   box-sizing:border-box;
+ ">
+
+  <div style="
+   text-align:center;
+   border-bottom:2px solid #079b64;
+   padding-bottom:16px;
+   margin-bottom:20px;
+  ">
+   <h1 style="font-size:24px;margin:0;color:#08784f">
+    SMART SAVINGS
+   </h1>
+
+   <p style="font-size:12px;margin:6px 0;color:#52675b">
+    ${isBn?"স্মার্ট সঞ্চয় ব্যবস্থাপনা":"Smart Savings Management"}
+   </p>
+
+   <h2 style="font-size:18px;margin:12px 0 0">
+    ${safe(title)}
+   </h2>
   </div>
-  <div style="font-size:12px;line-height:1.8;margin-bottom:16px">
-   <b>${isBn?"সদস্যের নাম":"Member Name"}:</b> ${safe(profile?.full_name||"Member")}<br>
-   <b>Email:</b> ${safe(currentUser?.email||"-")}<br>
-   <b>${isBn?"তারিখ":"Generated"}:</b> ${new Date().toLocaleDateString(isBn?"bn-BD":"en-GB")}
+
+  <div style="font-size:12px;line-height:2;margin-bottom:20px">
+   <b>${isBn?"সদস্যের নাম":"Member Name"}:</b>
+   ${safe(profile?.full_name||"Member")}<br>
+
+   <b>Email:</b>
+   ${safe(currentUser?.email||"-")}<br>
+
+   <b>${isBn?"প্রস্তুতের তারিখ":"Generated Date"}:</b>
+   ${new Date().toLocaleDateString(isBn?"bn-BD":"en-GB")}
   </div>
+
   ${bodyContent}
-  <div style="margin-top:30px;padding-top:12px;border-top:1px solid #ddd;text-align:center;font-size:10px;color:#65756b">
-   SMART SAVINGS · ${isBn?"আজ সঞ্চয় • আগামীতে সমৃদ্ধি":"Save Today • Prosper Tomorrow"}
+
+  <div style="
+   margin-top:35px;
+   padding-top:12px;
+   border-top:1px solid #ddd;
+   text-align:center;
+   font-size:10px;
+   color:#65756b;
+  ">
+   SMART SAVINGS ·
+   ${isBn?"আজ সঞ্চয় • আগামীতে সমৃদ্ধি":"Save Today • Prosper Tomorrow"}
   </div>
+
  </div>`;
 }
 
 function reportTable(headers,rows){
- return `<table style="width:100%;border-collapse:collapse;font-size:11px">
- <thead><tr>${headers.map(h=>`<th style="background:#eaf7ef;border:1px solid #cbd9cf;padding:9px;text-align:left">${safe(h)}</th>`).join("")}</tr></thead>
- <tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td style="border:1px solid #d8e1da;padding:9px">${safe(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
+
+ return `
+ <table style="
+  width:100%;
+  min-width:0;
+  border-collapse:collapse;
+  font-size:11px;
+  color:#15251b;
+ ">
+  <thead>
+   <tr>
+    ${headers.map(h=>`
+     <th style="
+      background:#eaf7ef;
+      border:1px solid #cbd9cf;
+      padding:10px;
+      text-align:left;
+     ">
+      ${safe(h)}
+     </th>
+    `).join("")}
+   </tr>
+  </thead>
+
+  <tbody>
+   ${rows.map(row=>`
+    <tr>
+     ${row.map(cell=>`
+      <td style="
+       border:1px solid #d8e1da;
+       padding:10px;
+       vertical-align:top;
+      ">
+       ${safe(cell)}
+      </td>
+     `).join("")}
+    </tr>
+   `).join("")}
+  </tbody>
  </table>`;
 }
 
 async function createPDF(title,html,fileName){
+
  if(typeof html2pdf==="undefined"){
-  showToast(tr("pdfError"));
+  showToast(tr("pdfError")+" Library not loaded.");
   return;
  }
 
+ // Open tab immediately to prevent popup blocking.
  const popup=window.open("about:blank","_blank");
+
  if(!popup){
-  showToast(currentLang==="bn"?"PDF খোলার জন্য Popup অনুমতি দিন।":"Please allow popups to open PDF.");
+  showToast(currentLang==="bn"
+   ?"PDF খোলার জন্য Popup অনুমতি দিন।"
+   :"Please allow popups to open PDF.");
   return;
  }
 
  showToast(tr("pdfLoading"));
 
+ // Keep report inside viewport.
+ // Old left:-10000px position caused blank PDF in some browsers.
  const holder=document.createElement("div");
+
+ holder.style.cssText=`
+  position:fixed;
+  top:0;
+  left:0;
+  width:794px;
+  min-height:1123px;
+  padding:0;
+  margin:0;
+  background:#ffffff;
+  color:#15251b;
+  z-index:999999;
+  overflow:visible;
+  display:block;
+  box-sizing:border-box;
+ `;
+
  holder.innerHTML=html;
- holder.style.position="fixed";
- holder.style.left="-10000px";
- holder.style.top="0";
- holder.style.width="800px";
- holder.style.background="#fff";
  document.body.appendChild(holder);
 
  try{
-  await document.fonts.ready;
+
+  if(document.fonts&&document.fonts.ready){
+   await document.fonts.ready;
+  }
+
+  // Let browser render the report before PDF capture.
+  await new Promise(resolve=>{
+   requestAnimationFrame(()=>{
+    requestAnimationFrame(resolve);
+   });
+  });
 
   const options={
-   margin:8,
-   filename:fileName,
-   image:{type:"jpeg",quality:0.98},
-   html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},
-   jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}
+   margin:[10,10,10,10],
+
+   image:{
+    type:"jpeg",
+    quality:0.98
+   },
+
+   html2canvas:{
+    scale:2,
+    useCORS:true,
+    allowTaint:false,
+    backgroundColor:"#ffffff",
+    logging:false,
+    windowWidth:1200,
+    scrollX:0,
+    scrollY:0
+   },
+
+   jsPDF:{
+    unit:"mm",
+    format:"a4",
+    orientation:"portrait",
+    compress:true
+   },
+
+   pagebreak:{
+    mode:["css","legacy"],
+    avoid:["tr","th"]
+   }
   };
 
-  const blob=await html2pdf().set(options).from(holder).outputPdf("blob");
+  const worker=html2pdf()
+   .set(options)
+   .from(holder);
+
+  const blob=await worker.outputPdf("blob");
+
+  if(!blob||blob.size<1000){
+   throw new Error("Generated PDF is empty.");
+  }
+
   const pdfUrl=URL.createObjectURL(blob);
 
-  popup.location.href=pdfUrl;
+  popup.location.replace(pdfUrl);
 
-  // Browser PDF viewer provides its own download and print controls.
-  setTimeout(()=>URL.revokeObjectURL(pdfUrl),10*60*1000);
+  // Keep URL available while user views/downloads the PDF.
+  setTimeout(()=>{
+   URL.revokeObjectURL(pdfUrl);
+  },30*60*1000);
+
+  showToast(currentLang==="bn"
+   ?"PDF সফলভাবে তৈরি হয়েছে।"
+   :"PDF generated successfully.");
 
  }catch(error){
+
   console.error("PDF generation error:",error);
+
   popup.close();
+
   showToast(tr("pdfError")+" "+(error.message||""));
+
  }finally{
+
   holder.remove();
+
  }
 }
 
+/* SAVINGS STATEMENT PDF */
+
 function openSavingsPDF(){
+
  const isBn=currentLang==="bn";
+
+ const depositSum=deposits.reduce(
+  (sum,d)=>sum+Number(d.amount||0),0
+ );
+
+ const withdrawalSum=withdrawals
+  .filter(w=>!w.status||String(w.status).toLowerCase()==="approved")
+  .reduce((sum,w)=>sum+Number(w.amount||0),0);
+
  const rows=[
-  [isBn?"মোট জমা":"Total Deposits",money(deposits.reduce((s,d)=>s+Number(d.amount||0),0))],
-  [isBn?"অনুমোদিত উত্তোলন":"Approved Withdrawals",money(withdrawals.filter(w=>!w.status||String(w.status).toLowerCase()==="approved").reduce((s,w)=>s+Number(w.amount||0),0))],
-  [isBn?"মোট সঞ্চয়":"Total Savings",money(totalSavings)],
-  [isBn?"বর্তমান ব্যালেন্স":"Available Balance",money(availableBalance)]
+  [
+   isBn?"মোট জমা":"Total Deposits",
+   money(depositSum)
+  ],
+  [
+   isBn?"অনুমোদিত উত্তোলন":"Approved Withdrawals",
+   money(withdrawalSum)
+  ],
+  [
+   isBn?"মোট সঞ্চয়":"Total Savings",
+   money(totalSavings)
+  ],
+  [
+   isBn?"বর্তমান ব্যালেন্স":"Available Balance",
+   money(availableBalance)
+  ]
  ];
- const body=reportTable([isBn?"বিবরণ":"Description",isBn?"পরিমাণ":"Amount"],rows);
- createPDF(isBn?"ব্যক্তিগত সঞ্চয়ের বিবরণী":"Personal Savings Statement",
-  buildReportHTML(isBn?"ব্যক্তিগত সঞ্চয়ের বিবরণী":"Personal Savings Statement",body),
-  "SMART-SAVINGS-Statement.pdf");
+
+ const body=reportTable(
+  [isBn?"বিবরণ":"Description",isBn?"পরিমাণ":"Amount"],
+  rows
+ );
+
+ const title=isBn
+  ?"ব্যক্তিগত সঞ্চয়ের বিবরণী"
+  :"Personal Savings Statement";
+
+ createPDF(
+  title,
+  buildReportHTML(title,body),
+  "SMART-SAVINGS-Statement.pdf"
+ );
 }
 
+/* DEPOSIT HISTORY PDF */
+
 function printDepositHistory(){
- const isBn=currentLang==="bn";
+
  const rows=deposits.map(d=>[
   dateText(d.deposited_at),
   money(d.amount),
   d.note||tr("noNote"),
   String(d.id).slice(0,8)
  ]);
- const body=rows.length
-  ?reportTable([tr("date"),tr("amount"),tr("note"),tr("id")],rows)
-  :`<p>${tr("noDeposits")}</p>`;
 
- createPDF(isBn?"জমার ইতিহাস":"Deposit History",
-  buildReportHTML(isBn?"জমার ইতিহাস":"Deposit History",body),
-  "SMART-SAVINGS-Deposits.pdf");
+ const body=rows.length
+  ?reportTable(
+    [tr("date"),tr("amount"),tr("note"),tr("id")],
+    rows
+   )
+  :`<p style="padding:20px;color:#52675b">${tr("noDeposits")}</p>`;
+
+ const title=currentLang==="bn"
+  ?"জমার ইতিহাস"
+  :"Deposit History";
+
+ createPDF(
+  title,
+  buildReportHTML(title,body),
+  "SMART-SAVINGS-Deposits.pdf"
+ );
 }
 
+/* WITHDRAWAL HISTORY PDF */
+
 function printWithdrawalHistory(){
- const isBn=currentLang==="bn";
+
  const rows=requests.map(r=>[
   dateText(r.created_at||r.reviewed_at),
   money(r.amount),
   r.note||tr("noNote"),
-  r.status||"pending"
+  currentLang==="bn"
+   ?({pending:"অপেক্ষমাণ",approved:"অনুমোদিত",rejected:"বাতিল"}[String(r.status||"pending").toLowerCase()]||r.status)
+   :(r.status||"pending")
  ]);
- const body=rows.length
-  ?reportTable([tr("date"),tr("amount"),tr("note"),tr("status")],rows)
-  :`<p>${tr("noWithdrawals")}</p>`;
 
- createPDF(isBn?"উত্তোলনের ইতিহাস":"Withdrawal History",
-  buildReportHTML(isBn?"উত্তোলনের ইতিহাস":"Withdrawal History",body),
-  "SMART-SAVINGS-Withdrawals.pdf");
+ const body=rows.length
+  ?reportTable(
+    [tr("date"),tr("amount"),tr("note"),tr("status")],
+    rows
+   )
+  :`<p style="padding:20px;color:#52675b">${tr("noWithdrawals")}</p>`;
+
+ const title=currentLang==="bn"
+  ?"উত্তোলনের ইতিহাস"
+  :"Withdrawal History";
+
+ createPDF(
+  title,
+  buildReportHTML(title,body),
+  "SMART-SAVINGS-Withdrawals.pdf"
+ );
 }
 
 window.openSavingsPDF=openSavingsPDF;
@@ -1287,6 +1509,7 @@ window.printWithdrawalHistory=printWithdrawalHistory;
 window.goTo=goTo;
 
 /* SESSION CHANGES */
+
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"&&currentUser){
   window.location.replace("index.html");
@@ -1294,6 +1517,7 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 
 /* DEFAULT LANGUAGE */
+
 setLanguage("en");
 startApp();
 
