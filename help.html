@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#061a12">
+<title>SMART SAVINGS | Help Center</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --bg:#061a12;
+ --card:#0c271b;
+ --surface:#102f21;
+ --field:#071e14;
+ --text:#f3fff8;
+ --muted:#9ab8a7;
+ --green:#16e69a;
+ --line:rgba(90,240,170,.18);
+ --danger:#ff647c;
+ --shadow:0 15px 45px rgba(0,0,0,.22);
+}
+
+body.light{
+ --bg:#f1f8f4;
+ --card:#fff;
+ --surface:#e9f5ee;
+ --field:#f5faf7;
+ --text:#123323;
+ --muted:#648071;
+ --green:#079b66;
+ --line:rgba(0,130,80,.16);
+ --shadow:0 10px 30px rgba(20,70,45,.08);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Inter,"Noto Sans Bengali",sans-serif;
+ min-height:100vh;
+ padding-top:82px;
+ padding-bottom:88px;
+ transition:background .25s,color .25s;
+}
+
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+
+.topbar{
+ height:72px;
+ position:fixed;
+ top:0;left:0;right:0;
+ z-index:100;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 20px;
+ background:var(--card);
+ border-bottom:1px solid var(--line);
+ box-shadow:var(--shadow);
+}
+
+.brand{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ font-weight:900;
+}
+
+.logo{
+ width:42px;
+ height:42px;
+ border-radius:13px;
+ display:grid;
+ place-items:center;
+ color:#042417;
+ background:linear-gradient(135deg,#16e69a,#8affc9);
+ font-size:20px;
+ box-shadow:0 5px 18px #16e69a30;
+}
+
+.brand small{
+ display:block;
+ color:var(--muted);
+ font-size:9px;
+ letter-spacing:1.5px;
+ margin-top:3px;
+}
+
+.top-actions{
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+
+.icon-btn,.lang-btn{
+ border:1px solid var(--line);
+ background:var(--surface);
+ color:var(--text);
+ height:39px;
+ min-width:39px;
+ border-radius:11px;
+ display:grid;
+ place-items:center;
+ padding:0 11px;
+ font-weight:800;
+ transition:.25s;
+}
+
+.icon-btn:hover,.lang-btn:hover{
+ border-color:var(--green);
+ color:var(--green);
+ box-shadow:0 0 15px #16e69a20;
+}
+
+.lang-btn{font-size:12px;min-width:55px}
+
+.menu-overlay{
+ position:fixed;
+ inset:72px 0 68px;
+ background:#0009;
+ z-index:110;
+ display:none;
+}
+
+.menu-overlay.show{display:block}
+
+.drawer{
+ position:fixed;
+ z-index:120;
+ right:0;
+ top:72px;
+ bottom:68px;
+ width:45%;
+ max-width:390px;
+ min-width:250px;
+ background:var(--card);
+ border-left:1px solid var(--line);
+ padding:18px 14px;
+ overflow-y:auto;
+ transform:translateX(105%);
+ transition:.28s cubic-bezier(.2,.8,.2,1);
+}
+
+.drawer.show{transform:translateX(0)}
+
+.drawer-title{
+ font-size:11px;
+ color:var(--muted);
+ font-weight:800;
+ letter-spacing:1.5px;
+ padding:8px 10px 14px;
+}
+
+.drawer-link{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:13px 12px;
+ border-radius:12px;
+ margin-bottom:5px;
+ color:var(--muted);
+ font-size:13px;
+ font-weight:700;
+ cursor:pointer;
+ transition:.22s;
+}
+
+.drawer-link i{
+ width:19px;
+ text-align:center;
+}
+
+.drawer-link:hover,.drawer-link.active{
+ background:#16e69a1f;
+ color:var(--green);
+}
+
+.drawer-link.logout{
+ color:var(--danger);
+ margin-top:15px;
+}
+
+.bottom-nav{
+ position:fixed;
+ z-index:100;
+ bottom:0;left:0;right:0;
+ height:68px;
+ display:flex;
+ align-items:center;
+ justify-content:space-around;
+ background:var(--card);
+ border-top:1px solid var(--line);
+ padding:5px 8px;
+}
+
+.nav-item{
+ min-width:65px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ color:var(--muted);
+ font-size:10px;
+ font-weight:700;
+ cursor:pointer;
+ transition:.2s;
+}
+
+.nav-item i{font-size:17px}
+.nav-item.active,.nav-item:hover{color:var(--green)}
+
+.container{
+ width:min(1100px,calc(100% - 32px));
+ margin:auto;
+}
+
+.hero{
+ position:relative;
+ overflow:hidden;
+ background:linear-gradient(125deg,#0b3926,#0c5b3b 65%,#08744a);
+ border:1px solid #5fffb43b;
+ border-radius:23px;
+ padding:28px 26px;
+ margin:8px 0 22px;
+ box-shadow:var(--shadow);
+}
+
+.hero-content{
+ position:relative;
+ z-index:1;
+ max-width:700px;
+}
+
+.hero-tag{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ background:#ffffff1f;
+ padding:7px 11px;
+ border-radius:30px;
+ font-size:10px;
+ font-weight:800;
+ color:#baffdc;
+}
+
+.hero h1{
+ font-size:clamp(25px,4vw,35px);
+ margin:15px 0 8px;
+ font-weight:900;
+}
+
+.hero p{
+ color:#d0f6e1;
+ font-size:13px;
+ line-height:1.8;
+ margin:0;
+ max-width:600px;
+}
+
+.hero-icon{
+ position:absolute;
+ right:35px;
+ top:50%;
+ transform:translateY(-50%);
+ font-size:80px;
+ color:#ffffff20;
+}
+
+.section{margin:24px 0}
+
+.section-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ margin-bottom:13px;
+}
+
+.section-title{
+ font-size:17px;
+ font-weight:900;
+ margin:0;
+}
+
+.section-sub{
+ font-size:11px;
+ color:var(--muted);
+ margin-top:5px;
+}
+
+.count{
+ background:#16e69a21;
+ color:var(--green);
+ border:1px solid var(--line);
+ padding:5px 9px;
+ border-radius:20px;
+ font-size:10px;
+ font-weight:800;
+}
+
+.card{
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:17px;
+ padding:18px;
+ box-shadow:var(--shadow);
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;
+}
+
+.notice{
+ background:var(--card);
+ border:1px solid var(--line);
+ border-left:4px solid var(--green);
+ border-radius:14px;
+ padding:16px;
+ margin-bottom:11px;
+}
+
+.notice-top{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+
+.notice h3{
+ font-size:14px;
+ margin:0;
+ font-weight:800;
+}
+
+.notice p{
+ font-size:12px;
+ line-height:1.8;
+ color:var(--muted);
+ white-space:pre-wrap;
+ margin:10px 0 0;
+}
+
+.notice small{
+ font-size:10px;
+ color:var(--muted);
+}
+
+.pinned-label{
+ font-size:9px;
+ font-weight:900;
+ color:var(--green);
+}
+
+.guide-card{
+ display:flex;
+ gap:13px;
+ align-items:flex-start;
+ transition:.25s;
+}
+
+.guide-card:hover{
+ transform:translateY(-3px);
+ border-color:var(--green);
+}
+
+.guide-icon{
+ width:40px;
+ height:40px;
+ flex-shrink:0;
+ border-radius:12px;
+ display:grid;
+ place-items:center;
+ background:#16e69a1f;
+ color:var(--green);
+}
+
+.guide-card h3{
+ font-size:13px;
+ margin:1px 0 6px;
+}
+
+.guide-card p{
+ font-size:11px;
+ color:var(--muted);
+ line-height:1.75;
+ margin:0;
+ white-space:pre-wrap;
+}
+
+.faq-item{
+ border-bottom:1px solid var(--line);
+ padding:14px 0;
+}
+
+.faq-item:last-child{border:0}
+
+.faq-question{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ font-size:13px;
+ font-weight:800;
+ cursor:pointer;
+}
+
+.faq-question i{transition:.25s}
+
+.faq-answer{
+ display:none;
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.8;
+ padding:12px 24px 0 0;
+ white-space:pre-wrap;
+}
+
+.faq-item.open .faq-answer{display:block}
+.faq-item.open .faq-question i{transform:rotate(180deg)}
+
+.form-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+
+.field{margin-bottom:13px}
+
+.field label{
+ display:block;
+ font-size:11px;
+ color:var(--muted);
+ font-weight:800;
+ margin-bottom:7px;
+}
+
+.field input,.field textarea,.field select{
+ width:100%;
+ background:var(--field);
+ border:1px solid var(--line);
+ color:var(--text);
+ border-radius:11px;
+ padding:12px 13px;
+ outline:none;
+ font-size:12px;
+ transition:.2s;
+}
+
+.field input:focus,.field textarea:focus,.field select:focus{
+ border-color:var(--green);
+ box-shadow:0 0 0 3px #16e69a18;
+}
+
+.field textarea{
+ min-height:115px;
+ resize:vertical;
+ line-height:1.7;
+}
+
+.btn{
+ border:0;
+ border-radius:11px;
+ padding:11px 15px;
+ background:linear-gradient(110deg,#55f33e,#05d990);
+ color:#042719;
+ font-weight:900;
+ font-size:12px;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ box-shadow:0 5px 15px #00d88a20;
+ transition:.25s;
+}
+
+.btn:hover{
+ transform:translateY(-2px);
+ box-shadow:0 8px 22px #00d88a40;
+}
+
+.btn:active{transform:scale(.97)}
+
+.btn.secondary{
+ background:var(--surface);
+ color:var(--text);
+ border:1px solid var(--line);
+ box-shadow:none;
+}
+
+.btn.danger{
+ background:#ff647c1f;
+ color:var(--danger);
+ border:1px solid #ff647c40;
+ box-shadow:none;
+}
+
+.btn.small{
+ padding:8px 10px;
+ font-size:10px;
+}
+
+.btn:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
+.btn-row{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+}
+
+.contact-card{
+ display:flex;
+ align-items:center;
+ gap:13px;
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:15px;
+ padding:16px;
+ min-height:82px;
+ transition:.25s;
+}
+
+.contact-card:hover{
+ transform:translateY(-3px);
+ border-color:var(--green);
+ box-shadow:0 8px 22px #16e69a12;
+}
+
+.contact-icon{
+ width:40px;
+ height:40px;
+ border-radius:12px;
+ display:grid;
+ place-items:center;
+ color:white;
+ font-size:18px;
+ flex-shrink:0;
+}
+
+.whatsapp{background:#20bd67}
+.messenger{background:#1687f8}
+.phone{background:#168b60}
+
+.contact-card strong{
+ font-size:13px;
+ display:block;
+}
+
+.contact-card small{
+ font-size:10px;
+ color:var(--muted);
+ display:block;
+ margin-top:5px;
+}
+
+.message-row{
+ border:1px solid var(--line);
+ background:var(--card);
+ border-radius:13px;
+ padding:14px;
+ margin-bottom:10px;
+}
+
+.message-row p{
+ font-size:12px;
+ line-height:1.8;
+ white-space:pre-wrap;
+ color:var(--muted);
+}
+
+.message-meta{
+ font-size:10px;
+ color:var(--muted);
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
+.status{
+ font-size:9px;
+ font-weight:900;
+ padding:5px 8px;
+ border-radius:20px;
+}
+
+.status.unread{
+ color:#ffca67;
+ background:#ffc85720;
+}
+
+.status.read{
+ color:var(--green);
+ background:#16e69a20;
+}
+
+.admin-panel{
+ border:1px solid #16e69a47;
+ border-radius:18px;
+ padding:17px;
+ background:var(--card);
+}
+
+.admin-heading{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin-bottom:15px;
+}
+
+.admin-heading i{
+ color:var(--green);
+ font-size:20px;
+}
+
+.admin-heading h2{
+ font-size:16px;
+ margin:0;
+}
+
+.admin-tabs{
+ display:flex;
+ gap:7px;
+ overflow-x:auto;
+ padding-bottom:10px;
+ margin-bottom:12px;
+}
+
+.admin-tab{
+ flex-shrink:0;
+ border:1px solid var(--line);
+ background:var(--surface);
+ color:var(--muted);
+ padding:9px 12px;
+ border-radius:9px;
+ font-size:10px;
+ font-weight:800;
+}
+
+.admin-tab.active{
+ background:#16e69a24;
+ color:var(--green);
+ border-color:var(--green);
+}
+
+.admin-content{display:none}
+.admin-content.active{display:block}
+
+.admin-list-item{
+ border:1px solid var(--line);
+ padding:12px;
+ border-radius:12px;
+ margin-bottom:9px;
+}
+
+.admin-list-item h4{
+ font-size:12px;
+ margin:0 0 7px;
+}
+
+.admin-list-item p{
+ font-size:11px;
+ line-height:1.7;
+ color:var(--muted);
+ white-space:pre-wrap;
+}
+
+.empty{
+ text-align:center;
+ padding:25px 12px;
+ color:var(--muted);
+ font-size:12px;
+ border:1px dashed var(--line);
+ border-radius:13px;
+}
+
+.empty i{
+ display:block;
+ font-size:25px;
+ color:var(--green);
+ margin-bottom:10px;
+}
+
+.hidden{display:none!important}
+
+.toast{
+ position:fixed;
+ z-index:300;
+ bottom:85px;
+ left:50%;
+ transform:translateX(-50%);
+ background:var(--surface);
+ border:1px solid var(--line);
+ color:var(--text);
+ padding:12px 17px;
+ border-radius:12px;
+ font-size:12px;
+ font-weight:700;
+ box-shadow:var(--shadow);
+ display:none;
+ max-width:90%;
+ text-align:center;
+}
+
+.loading{
+ text-align:center;
+ padding:35px;
+ color:var(--muted);
+ font-size:12px;
+}
+
+.loading i{
+ color:var(--green);
+ font-size:22px;
+ margin-bottom:10px;
+}
+
+.footer{
+ text-align:center;
+ color:var(--muted);
+ font-size:10px;
+ padding:25px 0 8px;
+}
+
+/* PREMIUM FLOATING CONTACT */
+
+.floating-contact{
+ position:fixed;
+ right:16px;
+ bottom:88px;
+ z-index:250;
+ width:46px;
+ height:46px;
+ border:1px solid #8affc9;
+ border-radius:15px;
+ background:linear-gradient(145deg,#55f3b0,#05b879);
+ color:#042719;
+ display:grid;
+ place-items:center;
+ font-size:19px;
+ box-shadow:0 0 0 5px #16e69a12,0 8px 25px #00d88a55;
+ transition:.35s cubic-bezier(.2,.8,.2,1);
+ animation:contactGlow 2.5s infinite;
+}
+
+.floating-contact.open{
+ transform:rotate(45deg) scale(.94);
+ border-radius:50%;
+ animation:none;
+}
+
+.floating-contact:active{transform:scale(.88)}
+
+@keyframes contactGlow{
+ 0%,100%{
+  box-shadow:0 0 0 0 #16e69a35,0 8px 25px #00d88a45;
+ }
+ 50%{
+  box-shadow:0 0 0 9px #16e69a00,0 8px 28px #00d88a65;
+ }
+}
+
+.contact-pop{
+ position:fixed;
+ right:18px;
+ bottom:145px;
+ z-index:249;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:10px;
+ pointer-events:none;
+}
+
+.contact-pop a{
+ position:relative;
+ width:42px;
+ height:42px;
+ flex-shrink:0;
+ border-radius:14px;
+ display:grid;
+ place-items:center;
+ color:white;
+ font-size:19px;
+ text-decoration:none;
+ border:1px solid #ffffff55;
+ box-shadow:0 7px 20px #0005;
+ opacity:0;
+ visibility:hidden;
+ pointer-events:none;
+ transform:translateY(20px) scale(.25);
+ transition:
+  opacity .3s ease,
+  transform .45s cubic-bezier(.16,1,.3,1),
+  visibility .3s;
+}
+
+.contact-pop.show{pointer-events:auto}
+
+.contact-pop.show a{
+ opacity:1;
+ visibility:visible;
+ pointer-events:auto;
+ transform:translateY(0) scale(1);
+}
+
+.contact-pop.show a:nth-child(1){transition-delay:.04s}
+.contact-pop.show a:nth-child(2){transition-delay:.11s}
+.contact-pop.show a:nth-child(3){transition-delay:.18s}
+
+.contact-pop a:active{transform:scale(.88)}
+
+.contact-pop .wa{
+ background:linear-gradient(145deg,#35e98b,#079c51);
+}
+
+.contact-pop .ms{
+ background:linear-gradient(145deg,#42a5ff,#0865dc);
+}
+
+.contact-pop .call{
+ background:linear-gradient(145deg,#28d9a0,#087d5a);
+}
+
+.contact-pop a span{
+ position:absolute;
+ right:51px;
+ background:var(--card);
+ color:var(--text);
+ border:1px solid var(--line);
+ border-radius:8px;
+ padding:6px 9px;
+ font-size:10px;
+ font-weight:800;
+ white-space:nowrap;
+ opacity:0;
+ transform:translateX(8px);
+ transition:.2s;
+ pointer-events:none;
+}
+
+.contact-pop a:hover span{
+ opacity:1;
+ transform:translateX(0);
+}
+
+@media(max-width:650px){
+ body{
+  padding-top:70px;
+  padding-bottom:78px;
+ }
+
+ .topbar{
+  height:62px;
+  padding:0 12px;
+ }
+
+ .logo{
+  width:37px;
+  height:37px;
+ }
+
+ .brand{font-size:13px}
+ .brand small{font-size:8px}
+ .top-actions{gap:6px}
+
+ .icon-btn,.lang-btn{
+  height:36px;
+  min-width:36px;
+  border-radius:10px;
+  padding:0 9px;
+ }
+
+ .lang-btn{
+  min-width:48px;
+  font-size:10px;
+ }
+
+ .menu-overlay{inset:62px 0 64px}
+
+ .drawer{
+  top:62px;
+  bottom:64px;
+  width:45%;
+  min-width:0;
+  padding:14px 8px;
+ }
+
+ .drawer-link{
+  font-size:11px;
+  padding:12px 8px;
+  gap:8px;
+ }
+
+ .drawer-link i{width:15px}
+
+ .bottom-nav{height:64px}
+
+ .nav-item{
+  font-size:9px;
+  min-width:55px;
+ }
+
+ .nav-item i{font-size:16px}
+
+ .container{width:calc(100% - 22px)}
+
+ .hero{
+  padding:23px 18px;
+  border-radius:18px;
+ }
+
+ .hero-icon{
+  font-size:55px;
+  right:13px;
+  opacity:.6;
+ }
+
+ .hero h1{
+  font-size:25px;
+  max-width:75%;
+ }
+
+ .hero p{
+  font-size:11px;
+  max-width:85%;
+ }
+
+ .section-title{font-size:15px}
+
+ .grid,.form-grid{grid-template-columns:1fr}
+
+ .card{padding:14px}
+ .admin-panel{padding:12px}
+
+ .floating-contact{
+  right:13px;
+  bottom:78px;
+  width:43px;
+  height:43px;
+  font-size:18px;
+ }
+
+ .contact-pop{
+  right:14px;
+  bottom:130px;
+ }
+
+ .contact-pop a{
+  width:40px;
+  height:40px;
+  font-size:18px;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <div class="brand">
+  <div class="logo"><i class="fa-solid fa-piggy-bank"></i></div>
+  <div>SMART SAVINGS<small id="brandSub">HELP CENTER</small></div>
+ </div>
+
+ <div class="top-actions">
+  <button class="lang-btn" id="langBtn">EN</button>
+  <button class="icon-btn" id="themeBtn"><i class="fa-solid fa-moon"></i></button>
+  <button class="icon-btn" id="menuBtn"><i class="fa-solid fa-bars"></i></button>
+ </div>
+</header>
+
+<div class="menu-overlay" id="menuOverlay"></div>
+
+<aside class="drawer" id="drawer">
+ <div class="drawer-title" data-en="MEMBER MENU" data-bn="মেম্বার মেনু">MEMBER MENU</div>
+
+ <div class="drawer-link" onclick="goMember('home')">
+  <i class="fa-solid fa-house"></i>
+  <span data-en="Dashboard" data-bn="ড্যাশবোর্ড">Dashboard</span>
+ </div>
+
+ <div class="drawer-link" onclick="goMember('deposits')">
+  <i class="fa-solid fa-wallet"></i>
+  <span data-en="Deposit History" data-bn="জমার ইতিহাস">Deposit History</span>
+ </div>
+
+ <div class="drawer-link" onclick="goMember('withdrawals')">
+  <i class="fa-solid fa-money-bill-transfer"></i>
+  <span data-en="Withdrawals" data-bn="উত্তোলন">Withdrawals</span>
+ </div>
+
+ <div class="drawer-link" onclick="goMember('profile')">
+  <i class="fa-solid fa-user"></i>
+  <span data-en="My Profile" data-bn="আমার প্রোফাইল">My Profile</span>
+ </div>
+
+ <div class="drawer-link" onclick="goMember('reports')">
+  <i class="fa-solid fa-chart-pie"></i>
+  <span data-en="Reports" data-bn="রিপোর্ট">Reports</span>
+ </div>
+
+ <div class="drawer-link active">
+  <i class="fa-solid fa-circle-question"></i>
+  <span data-en="Help Center" data-bn="হেল্প সেন্টার">Help Center</span>
+ </div>
+
+ <div class="drawer-link hidden" id="adminDrawerLink" onclick="showAdminPanel()">
+  <i class="fa-solid fa-headset"></i>
+  <span data-en="Customer Service" data-bn="কাস্টমার সার্ভিস">Customer Service</span>
+ </div>
+
+ <div class="drawer-link logout" onclick="logout()">
+  <i class="fa-solid fa-right-from-bracket"></i>
+  <span data-en="Logout" data-bn="লগআউট">Logout</span>
+ </div>
+</aside>
+
+<main class="container" id="mainContent">
+
+<section class="hero">
+ <div class="hero-content">
+  <span class="hero-tag">
+   <i class="fa-solid fa-shield-heart"></i>
+   <span data-en="WE ARE HERE TO HELP" data-bn="আমরা সাহায্য করতে প্রস্তুত">WE ARE HERE TO HELP</span>
+  </span>
+
+  <h1 data-en="Help Center" data-bn="হেল্প সেন্টার">Help Center</h1>
+
+  <p data-en="Find answers, read important announcements and contact the SMART SAVINGS administrator whenever you need assistance."
+     data-bn="আপনার প্রয়োজনীয় তথ্য, গুরুত্বপূর্ণ নোটিশ এবং যেকোনো সহায়তার জন্য SMART SAVINGS অ্যাডমিনের সাথে যোগাযোগ করুন।">
+  Find answers, read important announcements and contact the SMART SAVINGS administrator whenever you need assistance.
+  </p>
+ </div>
+
+ <i class="fa-solid fa-headset hero-icon"></i>
+</section>
+
+<section class="section" id="announcementsSection">
+ <div class="section-head">
+  <div>
+   <h2 class="section-title" data-en="📌 Pinned Messages" data-bn="📌 গুরুত্বপূর্ণ নোটিশ">📌 Pinned Messages</h2>
+   <div class="section-sub" data-en="Important updates from the administrator" data-bn="অ্যাডমিনের গুরুত্বপূর্ণ ঘোষণা">Important updates from the administrator</div>
+  </div>
+  <span class="count" id="noticeCount">0</span>
+ </div>
+ <div id="announcementsList"><div class="loading">Loading...</div></div>
+</section>
+
+<section class="section" id="guidesSection">
+ <div class="section-head">
+  <div>
+   <h2 class="section-title" data-en="How to Use SMART SAVINGS" data-bn="SMART SAVINGS ব্যবহার নির্দেশিকা">How to Use SMART SAVINGS</h2>
+   <div class="section-sub" data-en="Step-by-step guidance for members" data-bn="সদস্যদের জন্য ধাপে ধাপে নির্দেশনা">Step-by-step guidance for members</div>
+  </div>
+ </div>
+
+ <div class="grid" id="guidesList">
+  <div class="card guide-card">
+   <div class="guide-icon"><i class="fa-solid fa-right-to-bracket"></i></div>
+   <div>
+    <h3 data-en="Login to Your Account" data-bn="অ্যাকাউন্টে লগইন">Login to Your Account</h3>
+    <p data-en="Use your registered email and password to access your member dashboard." data-bn="আপনার নিবন্ধিত ইমেইল ও পাসওয়ার্ড দিয়ে মেম্বার ড্যাশবোর্ডে প্রবেশ করুন।">Use your registered email and password to access your member dashboard.</p>
+   </div>
+  </div>
+
+  <div class="card guide-card">
+   <div class="guide-icon"><i class="fa-solid fa-piggy-bank"></i></div>
+   <div>
+    <h3 data-en="Check Your Savings" data-bn="সঞ্চয়ের হিসাব দেখুন">Check Your Savings</h3>
+    <p data-en="View your total savings and deposit history from the dashboard." data-bn="ড্যাশবোর্ড থেকে আপনার মোট সঞ্চয় ও জমার ইতিহাস দেখুন।">View your total savings and deposit history from the dashboard.</p>
+   </div>
+  </div>
+
+  <div class="card guide-card">
+   <div class="guide-icon"><i class="fa-solid fa-money-bill-transfer"></i></div>
+   <div>
+    <h3 data-en="Withdrawal Request" data-bn="টাকা উত্তোলনের আবেদন">Withdrawal Request</h3>
+    <p data-en="Submit a withdrawal request. Your balance changes only after administrator approval." data-bn="উত্তোলনের আবেদন করুন। অ্যাডমিন অনুমোদন দেওয়ার পরই ব্যালেন্স পরিবর্তন হবে।">Submit a withdrawal request. Your balance changes only after administrator approval.</p>
+   </div>
+  </div>
+
+  <div class="card guide-card">
+   <div class="guide-icon"><i class="fa-solid fa-file-pdf"></i></div>
+   <div>
+    <h3 data-en="Download Reports" data-bn="রিপোর্ট ডাউনলোড">Download Reports</h3>
+    <p data-en="Open Reports to view or download your savings statement." data-bn="রিপোর্ট অপশন থেকে আপনার সঞ্চয়ের বিবরণ দেখুন বা ডাউনলোড করুন।">Open Reports to view or download your savings statement.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="faqSection">
+ <div class="section-head">
+  <div>
+   <h2 class="section-title" data-en="Frequently Asked Questions" data-bn="সাধারণ জিজ্ঞাসা">Frequently Asked Questions</h2>
+   <div class="section-sub" data-en="Quick answers to common questions" data-bn="সাধারণ প্রশ্নের সহজ উত্তর">Quick answers to common questions</div>
+  </div>
+ </div>
+ <div class="card" id="faqList"><div class="loading">Loading...</div></div>
+</section>
+
+<section class="section" id="messageSection">
+ <div class="section-head">
+  <div>
+   <h2 class="section-title" data-en="Send a Help Message" data-bn="সহায়তার জন্য মেসেজ পাঠান">Send a Help Message</h2>
+   <div class="section-sub" data-en="Send your issue to the administrator" data-bn="আপনার সমস্যাটি অ্যাডমিনকে জানান">Send your issue to the administrator</div>
+  </div>
+ </div>
+
+ <div class="card">
+  <form id="messageForm">
+   <div class="form-grid">
+    <div class="field">
+     <label data-en="Your Name" data-bn="আপনার নাম">Your Name</label>
+     <input id="senderName" required maxlength="100" placeholder="Full name">
+    </div>
+
+    <div class="field">
+     <label data-en="Mobile Number" data-bn="মোবাইল নম্বর">Mobile Number</label>
+     <input id="senderPhone" maxlength="20" placeholder="01XXXXXXXXX">
+    </div>
+
+    <div class="field">
+     <label data-en="Email Address" data-bn="ইমেইল ঠিকানা">Email Address</label>
+     <input id="senderEmail" type="email" maxlength="150" placeholder="example@email.com">
+    </div>
+   </div>
+
+   <div class="field">
+    <label data-en="Your Message" data-bn="আপনার মেসেজ">Your Message</label>
+    <textarea id="senderMessage" required maxlength="3000" placeholder="Write your question or problem here..."></textarea>
+   </div>
+
+   <button class="btn" id="sendMessageBtn" type="submit">
+    <i class="fa-solid fa-paper-plane"></i>
+    <span data-en="Send Message" data-bn="মেসেজ পাঠান">Send Message</span>
+   </button>
+  </form>
+ </div>
+</section>
+
+<section class="section" id="historySection">
+ <div class="section-head">
+  <div>
+   <h2 class="section-title" data-en="My Help Messages" data-bn="আমার পাঠানো মেসেজ">My Help Messages</h2>
+   <div class="section-sub" data-en="Your previously submitted messages" data-bn="আপনার পূর্বে পাঠানো মেসেজসমূহ">Your previously submitted messages</div>
+  </div>
+ </div>
+ <div id="myMessages"><div class="empty">No messages yet.</div></div>
+</section>
+
+<section class="section" id="contactSection">
+ <div class="section-head">
+  <div>
+   <h2 class="section-title" data-en="Administrator Contact" data-bn="অ্যাডমিনের সাথে যোগাযোগ">Administrator Contact</h2>
+   <div class="section-sub" data-en="Choose your preferred contact method" data-bn="আপনার পছন্দের মাধ্যমে যোগাযোগ করুন">Choose your preferred contact method</div>
+  </div>
+ </div>
+ <div class="grid" id="contactList"></div>
+</section>
+
+<section class="section hidden" id="adminSection">
+ <div class="admin-panel">
+
+  <div class="admin-heading">
+   <i class="fa-solid fa-user-shield"></i>
+   <div>
+    <h2 data-en="Customer Service Management" data-bn="কাস্টমার সার্ভিস ম্যানেজমেন্ট">Customer Service Management</h2>
+    <div class="section-sub" data-en="Administrator control panel" data-bn="অ্যাডমিন কন্ট্রোল প্যানেল">Administrator control panel</div>
+   </div>
+  </div>
+
+  <div class="admin-tabs">
+   <button class="admin-tab active" data-tab="adminMessages">Messages</button>
+   <button class="admin-tab" data-tab="adminAnnouncements">Pinned Messages</button>
+   <button class="admin-tab" data-tab="adminFaqs">Instructions / FAQ</button>
+   <button class="admin-tab" data-tab="adminContacts">Contact Settings</button>
+  </div>
+
+  <div class="admin-content active" id="adminMessages">
+   <div class="section-head">
+    <div>
+     <h3 class="section-title">Member Help Messages</h3>
+     <div class="section-sub" id="unreadCount">Unread: 0</div>
+    </div>
+    <button class="btn secondary small" onclick="loadAdminMessages()">
+     <i class="fa-solid fa-rotate"></i> Refresh
+    </button>
+   </div>
+   <div id="adminMessageList"><div class="loading">Loading...</div></div>
+  </div>
+
+  <div class="admin-content" id="adminAnnouncements">
+   <h3 class="section-title">Manage Pinned Messages</h3>
+
+   <div class="card" style="margin:12px 0">
+    <form id="announcementForm">
+     <input type="hidden" id="announcementId">
+
+     <div class="field">
+      <label>Announcement Title</label>
+      <input id="announcementTitle" required maxlength="180">
+     </div>
+
+     <div class="field">
+      <label>Message Details</label>
+      <textarea id="announcementMessage" required maxlength="5000"></textarea>
+     </div>
+
+     <div class="btn-row">
+      <button class="btn" type="submit" id="announcementSave">Save Announcement</button>
+      <button class="btn secondary" type="button" onclick="resetAnnouncementForm()">Clear</button>
+     </div>
+    </form>
+   </div>
+
+   <div id="adminAnnouncementList"></div>
+  </div>
+
+  <div class="admin-content" id="adminFaqs">
+   <h3 class="section-title">Manage Instructions & FAQ</h3>
+
+   <div class="card" style="margin:12px 0">
+    <form id="faqForm">
+     <input type="hidden" id="faqId">
+
+     <div class="field">
+      <label>Question / Instruction Title</label>
+      <input id="faqQuestion" required maxlength="250">
+     </div>
+
+     <div class="field">
+      <label>Answer / Details</label>
+      <textarea id="faqAnswer" required maxlength="5000"></textarea>
+     </div>
+
+     <div class="field">
+      <label>Display Order</label>
+      <input type="number" id="faqOrder" value="0">
+     </div>
+
+     <div class="btn-row">
+      <button class="btn" type="submit">Save</button>
+      <button class="btn secondary" type="button" onclick="resetFaqForm()">Clear</button>
+     </div>
+    </form>
+   </div>
+
+   <div id="adminFaqList"></div>
+  </div>
+
+  <div class="admin-content" id="adminContacts">
+   <h3 class="section-title">Administrator Contact Settings</h3>
+
+   <div class="card" style="margin-top:12px">
+    <form id="contactForm">
+
+     <div class="field">
+      <label>WhatsApp Number</label>
+      <input id="whatsappNumber" placeholder="8801XXXXXXXXX">
+     </div>
+
+     <div class="field">
+      <label>WhatsApp Link</label>
+      <input id="whatsappLink" placeholder="https://wa.me/8801XXXXXXXXX">
+     </div>
+
+     <div class="field">
+      <label>Facebook Messenger Link</label>
+      <input id="messengerLink" placeholder="https://m.me/username">
+     </div>
+
+     <div class="field">
+      <label>Direct Call Number</label>
+      <input id="phoneNumber" placeholder="+8801XXXXXXXXX">
+     </div>
+
+     <button class="btn" type="submit">Save Contact Settings</button>
+    </form>
+   </div>
+  </div>
+
+ </div>
+</section>
+
+<footer class="footer">© 2026 SMART SAVINGS · Smart Savings Management</footer>
+</main>
+
+<!-- CONTACT ICONS -->
+<div class="contact-pop" id="contactPop">
+
+ <a class="wa" id="floatWhatsApp" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <i class="fa-brands fa-whatsapp"></i>
+  <span>WhatsApp</span>
+ </a>
+
+ <a class="ms" id="floatMessenger" href="#" target="_blank" rel="noopener" aria-label="Messenger">
+  <i class="fa-brands fa-facebook-messenger"></i>
+  <span>Messenger</span>
+ </a>
+
+ <a class="call" id="floatCall" href="#" aria-label="Call">
+  <i class="fa-solid fa-phone"></i>
+  <span>Call</span>
+ </a>
+
+</div>
+
+<button class="floating-contact" id="floatingContactBtn" aria-label="Open contact options" aria-expanded="false">
+ <i class="fa-solid fa-headset"></i>
+</button>
+
+<nav class="bottom-nav">
+ <div class="nav-item" onclick="goMember('home')">
+  <i class="fa-solid fa-house"></i><span>Home</span>
+ </div>
+ <div class="nav-item" onclick="goMember('deposits')">
+  <i class="fa-solid fa-wallet"></i><span>Deposits</span>
+ </div>
+ <div class="nav-item" onclick="goMember('withdrawals')">
+  <i class="fa-solid fa-money-bill-transfer"></i><span>Withdraw</span>
+ </div>
+ <div class="nav-item" onclick="goMember('profile')">
+  <i class="fa-solid fa-user"></i><span>Profile</span>
+ </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* SUPABASE CONFIG */
+const SUPABASE_URL="https://njcalvkreyfalvjjigkb.supabase.co";
+const SUPABASE_KEY="sb_publishable_usapBjOhb5AT-7qpP1dfMA_NBAj5OyV";
+
+let db=null;
+let currentUser=null;
+let currentProfile=null;
+let isAdmin=false;
+
+let currentLanguage=localStorage.getItem("ss-help-language")==="bn"?"bn":"en";
+
+let announcementCache=[];
+let faqCache=[];
+let messageCache=[];
+let contactSettings={};
+
+const $=id=>document.getElementById(id);
+
+/* TOAST */
+function toast(message){
+ const el=$("toast");
+ if(!el)return;
+
+ el.textContent=message;
+ el.style.display="block";
+
+ clearTimeout(window.toastTimer);
+
+ window.toastTimer=setTimeout(()=>{
+  el.style.display="none";
+ },3500);
+}
+
+/* ESCAPE HTML */
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+/* DATE */
+function formatDate(value){
+ if(!value)return "";
+
+ const d=new Date(value);
+
+ if(Number.isNaN(d.getTime()))return "";
+
+ return d.toLocaleString(
+  currentLanguage==="bn"?"bn-BD":"en-US",
+  {dateStyle:"medium",timeStyle:"short"}
+ );
+}
+
+/* ERROR */
+function showError(title,error){
+ console.error(title,error);
+ toast(title+": "+(error?.message||"Unknown error"));
+}
+
+function safeErrorPage(message){
+ $("mainContent").innerHTML=`
+  <div class="card" style="margin:30px 0;text-align:center">
+   <i class="fa-solid fa-triangle-exclamation" style="font-size:35px;color:var(--danger)"></i>
+   <h2>Help Center Loading Failed</h2>
+   <p style="color:var(--muted);font-size:13px;line-height:1.8">${esc(message)}</p>
+   <button class="btn" onclick="location.reload()">Refresh Page</button>
+   <a class="btn secondary" href="index.html" style="margin-left:7px">Login</a>
+  </div>
+ `;
+}
+
+/* LANGUAGE */
+function setLanguage(lang){
+ currentLanguage=lang;
+
+ localStorage.setItem("ss-help-language",lang);
+
+ document.documentElement.lang=lang;
+ $("langBtn").textContent=lang==="en"?"EN":"BN";
+
+ document.querySelectorAll("[data-en][data-bn]").forEach(el=>{
+  el.textContent=el.dataset[lang];
+ });
+
+ $("brandSub").textContent=lang==="en"?"HELP CENTER":"হেল্প সেন্টার";
+
+ renderAnnouncements();
+ renderFaqs();
+ renderMyMessages();
+ renderContactLinks();
+}
+
+$("langBtn").addEventListener("click",()=>{
+ setLanguage(currentLanguage==="en"?"bn":"en");
+});
+
+/* THEME */
+function applyTheme(){
+ const theme=
+  localStorage.getItem("smartSavingsTheme")||
+  localStorage.getItem("ss-help-theme")||
+  "dark";
+
+ document.body.classList.toggle("light",theme==="light");
+
+ $("themeBtn").innerHTML=theme==="light"
+  ?'<i class="fa-solid fa-sun"></i>'
+  :'<i class="fa-solid fa-moon"></i>';
+}
+
+$("themeBtn").addEventListener("click",()=>{
+ const next=document.body.classList.contains("light")?"dark":"light";
+
+ localStorage.setItem("smartSavingsTheme",next);
+ localStorage.setItem("ss-help-theme",next);
+
+ applyTheme();
+});
+
+applyTheme();
+
+/* DRAWER */
+function toggleDrawer(force){
+ const open=typeof force==="boolean"
+  ?force
+  :!$("drawer").classList.contains("show");
+
+ $("drawer").classList.toggle("show",open);
+ $("menuOverlay").classList.toggle("show",open);
+
+ $("menuBtn").innerHTML=open
+  ?'<i class="fa-solid fa-xmark"></i>'
+  :'<i class="fa-solid fa-bars"></i>';
+}
+
+$("menuBtn").addEventListener("click",()=>{
+ toggleDrawer();
+});
+
+$("menuOverlay").addEventListener("click",()=>{
+ toggleDrawer(false);
+});
+
+function goMember(page){
+ window.location.href="member.html?page="+encodeURIComponent(page);
+}
+
+function showAdminPanel(){
+ toggleDrawer(false);
+
+ $("adminSection").classList.remove("hidden");
+
+ $("adminSection").scrollIntoView({behavior:"smooth"});
+}
+
+async function logout(){
+ if(db)await db.auth.signOut();
+
+ window.location.href="index.html";
+}
+
+/* ADMIN TABS */
+document.querySelectorAll(".admin-tab").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".admin-tab").forEach(x=>{
+   x.classList.remove("active");
+  });
+
+  document.querySelectorAll(".admin-content").forEach(x=>{
+   x.classList.remove("active");
+  });
+
+  btn.classList.add("active");
+
+  $(btn.dataset.tab).classList.add("active");
+ });
+});
+
+/* AUTH AND PROFILE */
+async function initialize(){
+ try{
+  if(!window.supabase||typeof window.supabase.createClient!=="function"){
+   safeErrorPage("Supabase library could not be loaded. Check your internet connection.");
+   return;
+  }
+
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+
+  if(sessionError)throw sessionError;
+
+  const session=sessionData?.session;
+
+  if(!session){
+   window.location.href="index.html";
+   return;
+  }
+
+  currentUser=session.user;
+
+  const {data:profile,error:profileError}=await db
+   .from("profiles")
+   .select("id,full_name,phone,role,status")
+   .eq("id",currentUser.id)
+   .single();
+
+  if(profileError)throw profileError;
+
+  if(!profile){
+   safeErrorPage("Your account profile was not found. Please contact the administrator.");
+   return;
+  }
+
+  currentProfile=profile;
+  isAdmin=profile.role==="admin";
+
+  if(profile.status!=="active"){
+   toast("Your account is not active.");
+
+   setTimeout(()=>{
+    window.location.href="index.html";
+   },1500);
+
+   return;
+  }
+
+  $("senderName").value=profile.full_name||"";
+  $("senderPhone").value=profile.phone||"";
+  $("senderEmail").value=currentUser.email||"";
+
+  if(isAdmin){
+   $("adminSection").classList.remove("hidden");
+   $("adminDrawerLink").classList.remove("hidden");
+
+   $("messageSection").classList.add("hidden");
+   $("historySection").classList.add("hidden");
+   $("contactSection").classList.add("hidden");
+   $("announcementsSection").classList.add("hidden");
+   $("guidesSection").classList.add("hidden");
+   $("faqSection").classList.add("hidden");
+
+   await Promise.allSettled([
+    loadAdminMessages(),
+    loadAdminAnnouncements(),
+    loadAdminFaqs(),
+    loadContactSettings()
+   ]);
+
+  }else{
+   await Promise.allSettled([
+    loadAnnouncements(),
+    loadFaqs(),
+    loadMyMessages(),
+    loadContactSettings()
+   ]);
+  }
+
+  setLanguage(currentLanguage);
+
+ }catch(error){
+  showError("Help Center error",error);
+
+  safeErrorPage(error.message||"Unable to load Help Center.");
+ }
+}
+
+/* MEMBER ANNOUNCEMENTS */
+async function loadAnnouncements(){
+ const {data,error}=await db
+  .from("help_center_announcements")
+  .select("*")
+  .eq("is_active",true)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  showError("Announcements",error);
+  return;
+ }
+
+ announcementCache=data||[];
+
+ renderAnnouncements();
+}
+
+function renderAnnouncements(){
+ const list=$("announcementsList");
+
+ if(!list)return;
+
+ const items=announcementCache.filter(x=>x.is_pinned);
+
+ $("noticeCount").textContent=items.length;
+
+ if(!items.length){
+  list.innerHTML=`
+   <div class="empty">
+    <i class="fa-regular fa-bell-slash"></i>
+    ${currentLanguage==="bn"?"এখনো কোনো পিন করা নোটিশ নেই।":"No pinned messages available."}
+   </div>
+  `;
+  return;
+ }
+
+ list.innerHTML=items.map(item=>`
+  <article class="notice">
+   <div class="notice-top">
+    <h3>${esc(item.title)}</h3>
+    <span class="pinned-label">
+     <i class="fa-solid fa-thumbtack"></i>
+     ${currentLanguage==="bn"?"পিন করা":"PINNED"}
+    </span>
+   </div>
+
+   <p>${esc(item.message)}</p>
+   <small>${formatDate(item.created_at)}</small>
+  </article>
+ `).join("");
+}
+
+/* ADMIN ANNOUNCEMENTS */
+async function loadAdminAnnouncements(){
+ const {data,error}=await db
+  .from("help_center_announcements")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  showError("Admin announcements",error);
+  return;
+ }
+
+ announcementCache=data||[];
+
+ renderAdminAnnouncements();
+}
+
+function renderAdminAnnouncements(){
+ $("adminAnnouncementList").innerHTML=announcementCache.length?
+ announcementCache.map(x=>`
+  <div class="admin-list-item">
+
+   <div class="notice-top">
+    <h4>${esc(x.title)}</h4>
+    <span class="status ${x.is_active?"read":"unread"}">
+     ${x.is_active?"ACTIVE":"HIDDEN"}
+    </span>
+   </div>
+
+   <p>${esc(x.message)}</p>
+
+   <div class="message-meta">
+    ${x.is_pinned?"📌 Pinned":"Not pinned"} · ${formatDate(x.created_at)}
+   </div>
+
+   <div class="btn-row" style="margin-top:10px">
+    <button class="btn secondary small" onclick="editAnnouncement('${esc(x.id)}')">Edit</button>
+
+    <button class="btn secondary small" onclick="toggleAnnouncementPin('${esc(x.id)}',${!x.is_pinned})">
+     ${x.is_pinned?"Unpin":"Pin"}
+    </button>
+
+    <button class="btn secondary small" onclick="toggleAnnouncementActive('${esc(x.id)}',${!x.is_active})">
+     ${x.is_active?"Hide":"Activate"}
+    </button>
+
+    <button class="btn danger small" onclick="deleteAnnouncement('${esc(x.id)}')">
+     <i class="fa-solid fa-trash"></i>
+    </button>
+   </div>
+  </div>
+ `).join("")
+ :'<div class="empty">No announcements.</div>';
+}
+
+function editAnnouncement(id){
+ const x=announcementCache.find(a=>String(a.id)===String(id));
+
+ if(!x)return;
+
+ $("announcementId").value=x.id;
+ $("announcementTitle").value=x.title||"";
+ $("announcementMessage").value=x.message||"";
+
+ $("announcementSave").textContent="Update Announcement";
+
+ $("announcementForm").scrollIntoView({behavior:"smooth"});
+}
+
+function resetAnnouncementForm(){
+ $("announcementForm").reset();
+
+ $("announcementId").value="";
+ $("announcementSave").textContent="Save Announcement";
+}
+
+$("announcementForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const id=$("announcementId").value;
+
+ const payload={
+  title:$("announcementTitle").value.trim(),
+  message:$("announcementMessage").value.trim(),
+  updated_at:new Date().toISOString()
+ };
+
+ if(!payload.title||!payload.message)return;
+
+ const result=id
+  ?await db.from("help_center_announcements").update(payload).eq("id",id)
+  :await db.from("help_center_announcements").insert({
+    ...payload,
+    is_pinned:true,
+    is_active:true
+   });
+
+ if(result.error){
+  showError("Save announcement",result.error);
+  return;
+ }
+
+ toast("Announcement saved.");
+
+ resetAnnouncementForm();
+
+ await loadAdminAnnouncements();
+});
+
+async function toggleAnnouncementPin(id,value){
+ const {error}=await db
+  .from("help_center_announcements")
+  .update({is_pinned:value})
+  .eq("id",id);
+
+ if(error){
+  showError("Update pin",error);
+  return;
+ }
+
+ await loadAdminAnnouncements();
+}
+
+async function toggleAnnouncementActive(id,value){
+ const {error}=await db
+  .from("help_center_announcements")
+  .update({is_active:value})
+  .eq("id",id);
+
+ if(error){
+  showError("Update announcement",error);
+  return;
+ }
+
+ await loadAdminAnnouncements();
+}
+
+async function deleteAnnouncement(id){
+ if(!confirm("Delete this announcement?"))return;
+
+ const {error}=await db
+  .from("help_center_announcements")
+  .delete()
+  .eq("id",id);
+
+ if(error){
+  showError("Delete announcement",error);
+  return;
+ }
+
+ toast("Announcement deleted.");
+
+ await loadAdminAnnouncements();
+}
+
+/* MEMBER FAQ */
+async function loadFaqs(){
+ const {data,error}=await db
+  .from("help_center_faqs")
+  .select("*")
+  .eq("is_active",true)
+  .order("sort_order",{ascending:true});
+
+ if(error){
+  showError("FAQ",error);
+  return;
+ }
+
+ faqCache=data||[];
+
+ renderFaqs();
+}
+
+function renderFaqs(){
+ const list=$("faqList");
+
+ if(!list)return;
+
+ if(!faqCache.length){
+  list.innerHTML='<div class="empty">No instructions available.</div>';
+  return;
+ }
+
+ list.innerHTML=faqCache.map(x=>`
+  <div class="faq-item">
+   <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+    <span>${esc(x.question)}</span>
+    <i class="fa-solid fa-chevron-down"></i>
+   </div>
+
+   <div class="faq-answer">${esc(x.answer)}</div>
+  </div>
+ `).join("");
+}
+
+/* ADMIN FAQ */
+async function loadAdminFaqs(){
+ const {data,error}=await db
+  .from("help_center_faqs")
+  .select("*")
+  .order("sort_order",{ascending:true});
+
+ if(error){
+  showError("Admin FAQ",error);
+  return;
+ }
+
+ faqCache=data||[];
+
+ renderAdminFaqs();
+}
+
+function renderAdminFaqs(){
+ $("adminFaqList").innerHTML=faqCache.length?
+ faqCache.map(x=>`
+  <div class="admin-list-item">
+
+   <h4>${esc(x.question)}</h4>
+   <p>${esc(x.answer)}</p>
+
+   <div class="message-meta">
+    Order: ${x.sort_order??0} · ${x.is_active?"Active":"Hidden"}
+   </div>
+
+   <div class="btn-row" style="margin-top:9px">
+    <button class="btn secondary small" onclick="editFaq('${esc(x.id)}')">Edit</button>
+
+    <button class="btn secondary small" onclick="toggleFaqActive('${esc(x.id)}',${!x.is_active})">
+     ${x.is_active?"Hide":"Activate"}
+    </button>
+
+    <button class="btn danger small" onclick="deleteFaq('${esc(x.id)}')">
+     <i class="fa-solid fa-trash"></i>
+    </button>
+   </div>
+  </div>
+ `).join("")
+ :'<div class="empty">No instructions added.</div>';
+}
+
+function editFaq(id){
+ const x=faqCache.find(a=>String(a.id)===String(id));
+
+ if(!x)return;
+
+ $("faqId").value=x.id;
+ $("faqQuestion").value=x.question||"";
+ $("faqAnswer").value=x.answer||"";
+ $("faqOrder").value=x.sort_order??0;
+
+ $("faqForm").scrollIntoView({behavior:"smooth"});
+}
+
+function resetFaqForm(){
+ $("faqForm").reset();
+
+ $("faqId").value="";
+ $("faqOrder").value=0;
+}
+
+$("faqForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const id=$("faqId").value;
+
+ const payload={
+  question:$("faqQuestion").value.trim(),
+  answer:$("faqAnswer").value.trim(),
+  sort_order:Number($("faqOrder").value)||0,
+  updated_at:new Date().toISOString()
+ };
+
+ if(!payload.question||!payload.answer)return;
+
+ const result=id
+  ?await db.from("help_center_faqs").update(payload).eq("id",id)
+  :await db.from("help_center_faqs").insert({
+    ...payload,
+    is_active:true,
+    created_by:currentUser.id
+   });
+
+ if(result.error){
+  showError("Save FAQ",result.error);
+  return;
+ }
+
+ toast("Instruction saved.");
+
+ resetFaqForm();
+
+ await loadAdminFaqs();
+});
+
+async function toggleFaqActive(id,value){
+ const {error}=await db
+  .from("help_center_faqs")
+  .update({is_active:value})
+  .eq("id",id);
+
+ if(error){
+  showError("Update FAQ",error);
+  return;
+ }
+
+ await loadAdminFaqs();
+}
+
+async function deleteFaq(id){
+ if(!confirm("Delete this instruction?"))return;
+
+ const {error}=await db
+  .from("help_center_faqs")
+  .delete()
+  .eq("id",id);
+
+ if(error){
+  showError("Delete FAQ",error);
+  return;
+ }
+
+ toast("Instruction deleted.");
+
+ await loadAdminFaqs();
+}
+
+/* MEMBER SEND MESSAGE */
+$("messageForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ if(isAdmin||!currentUser)return;
+
+ const button=$("sendMessageBtn");
+
+ button.disabled=true;
+
+ try{
+  const payload={
+   member_id:currentUser.id,
+   sender_name:$("senderName").value.trim(),
+   sender_phone:$("senderPhone").value.trim(),
+   sender_email:$("senderEmail").value.trim(),
+   message:$("senderMessage").value.trim()
+  };
+
+  if(!payload.message){
+   throw new Error("Please write your message.");
+  }
+
+  const {error}=await db
+   .from("help_center_messages")
+   .insert(payload);
+
+  if(error)throw error;
+
+  $("senderMessage").value="";
+
+  toast(currentLanguage==="bn"
+   ?"আপনার মেসেজ পাঠানো হয়েছে।"
+   :"Your message has been sent."
+  );
+
+  await loadMyMessages();
+
+ }catch(error){
+  showError("Send message",error);
+
+ }finally{
+  button.disabled=false;
+ }
+});
+
+/* MEMBER MESSAGE HISTORY */
+async function loadMyMessages(){
+ const {data,error}=await db
+  .from("help_center_messages")
+  .select("*")
+  .eq("member_id",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  showError("Message history",error);
+  return;
+ }
+
+ messageCache=data||[];
+
+ renderMyMessages();
+}
+
+function renderMyMessages(){
+ const list=$("myMessages");
+
+ if(!list)return;
+
+ if(!messageCache.length){
+  list.innerHTML=`
+   <div class="empty">
+    <i class="fa-regular fa-envelope"></i>
+    ${currentLanguage==="bn"
+     ?"আপনি এখনো কোনো মেসেজ পাঠাননি।"
+     :"You have not sent any messages yet."
+    }
+   </div>
+  `;
+  return;
+ }
+
+ list.innerHTML=messageCache.map(x=>`
+  <div class="message-row">
+
+   <div class="notice-top">
+    <strong style="font-size:12px">
+     ${currentLanguage==="bn"?"আপনার মেসেজ":"Your Message"}
+    </strong>
+
+    <span class="status ${x.is_read?"read":"unread"}">
+     ${x.is_read
+      ?(currentLanguage==="bn"?"পড়া হয়েছে":"READ")
+      :(currentLanguage==="bn"?"অপঠিত":"UNREAD")
+     }
+    </span>
+   </div>
+
+   <p>${esc(x.message)}</p>
+
+   <div class="message-meta">
+    <span>
+     <i class="fa-regular fa-clock"></i>
+     ${formatDate(x.created_at)}
+    </span>
+   </div>
+
+  </div>
+ `).join("");
+}
+
+/* ADMIN MESSAGE INBOX */
+async function loadAdminMessages(){
+ const {data,error}=await db
+  .from("help_center_messages")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  showError("Admin messages",error);
+  return;
+ }
+
+ messageCache=data||[];
+
+ renderAdminMessages();
+}
+
+function renderAdminMessages(){
+ const unread=messageCache.filter(x=>!x.is_read).length;
+
+ $("unreadCount").textContent="Unread: "+unread;
+
+ $("adminMessageList").innerHTML=messageCache.length?
+ messageCache.map(x=>`
+  <div class="message-row">
+
+   <div class="notice-top">
+    <strong style="font-size:13px">
+     ${esc(x.sender_name||"Member")}
+    </strong>
+
+    <span class="status ${x.is_read?"read":"unread"}">
+     ${x.is_read?"READ":"UNREAD"}
+    </span>
+   </div>
+
+   <div class="message-meta" style="margin-top:8px">
+    <span><i class="fa-solid fa-phone"></i> ${esc(x.sender_phone||"Not provided")}</span>
+    <span><i class="fa-solid fa-envelope"></i> ${esc(x.sender_email||"Not provided")}</span>
+    <span><i class="fa-regular fa-clock"></i> ${formatDate(x.created_at)}</span>
+   </div>
+
+   <p>${esc(x.message)}</p>
+
+   <div class="btn-row">
+    <button class="btn secondary small" onclick="setMessageRead('${esc(x.id)}',${!x.is_read})">
+     <i class="fa-solid fa-envelope"></i>
+     ${x.is_read?"Mark Unread":"Mark Read"}
+    </button>
+   </div>
+
+  </div>
+ `).join("")
+ :'<div class="empty"><i class="fa-regular fa-envelope-open"></i>No member messages received.</div>';
+}
+
+async function setMessageRead(id,value){
+ const payload={
+  is_read:value,
+  read_at:value?new Date().toISOString():null
+ };
+
+ const {error}=await db
+  .from("help_center_messages")
+  .update(payload)
+  .eq("id",id);
+
+ if(error){
+  showError("Update message status",error);
+  return;
+ }
+
+ await loadAdminMessages();
+}
+
+/* CONTACT SETTINGS */
+async function loadContactSettings(){
+ const {data,error}=await db
+  .from("help_center_settings")
+  .select("*")
+  .eq("id",1)
+  .maybeSingle();
+
+ if(error){
+  showError("Contact settings",error);
+  return;
+ }
+
+ contactSettings=data||{};
+
+ if(isAdmin){
+  $("whatsappNumber").value=contactSettings.whatsapp_number||"";
+  $("whatsappLink").value=contactSettings.whatsapp_link||"";
+  $("messengerLink").value=contactSettings.messenger_link||"";
+  $("phoneNumber").value=contactSettings.phone_number||"";
+ }
+
+ renderContactLinks();
+}
+
+/* SAFE URL */
+function normalizeUrl(value){
+ if(!value)return "";
+
+ try{
+  const u=new URL(value);
+
+  return ["https:","http:","tel:"].includes(u.protocol)
+   ?u.href
+   :"";
+
+ }catch{
+  return "";
+ }
+}
+
+/* CONTACT URLS */
+function getContactUrls(){
+ const number=(contactSettings.whatsapp_number||"").replace(/\D/g,"");
+
+ const wa=normalizeUrl(contactSettings.whatsapp_link)||
+  (number?"https://wa.me/"+number:"");
+
+ const messenger=normalizeUrl(contactSettings.messenger_link);
+
+ const phone=(contactSettings.phone_number||"").replace(/[^\d+]/g,"");
+
+ return{
+  wa,
+  messenger,
+  call:phone?"tel:"+phone:""
+ };
+}
+
+/* CONTACT RENDER */
+function renderContactLinks(){
+ const list=$("contactList");
+
+ if(!list)return;
+
+ const urls=getContactUrls();
+
+ const items=[
+  {
+   name:"WhatsApp",
+   icon:"fa-brands fa-whatsapp",
+   cls:"whatsapp",
+   url:urls.wa,
+   detail:contactSettings.whatsapp_number||"WhatsApp"
+  },
+  {
+   name:"Messenger",
+   icon:"fa-brands fa-facebook-messenger",
+   cls:"messenger",
+   url:urls.messenger,
+   detail:"Facebook Messenger"
+  },
+  {
+   name:"Direct Call",
+   icon:"fa-solid fa-phone",
+   cls:"phone",
+   url:urls.call,
+   detail:contactSettings.phone_number||"Direct Call"
+  }
+ ];
+
+ list.innerHTML=items.map(x=>`
+  <a class="contact-card"
+     href="${esc(x.url||"#")}"
+     ${x.url
+      ?(x.url.startsWith("tel:")?"":"target='_blank' rel='noopener'")
+      :'aria-disabled="true" onclick="return false"'
+     }
+     style="${x.url?"":"opacity:.55"}">
+
+   <div class="contact-icon ${x.cls}">
+    <i class="${x.icon}"></i>
+   </div>
+
+   <div>
+    <strong>${x.name}</strong>
+    <small>${esc(x.detail)}</small>
+   </div>
+
+   <i class="fa-solid fa-arrow-up-right-from-square"
+      style="margin-left:auto;color:var(--muted);font-size:11px"></i>
+  </a>
+ `).join("");
+
+ /* FLOATING ICONS ALWAYS VISIBLE */
+ const floatLinks=[
+  ["floatWhatsApp",urls.wa],
+  ["floatMessenger",urls.messenger],
+  ["floatCall",urls.call]
+ ];
+
+ floatLinks.forEach(([id,url])=>{
+  const el=$(id);
+
+  el.href=url||"#";
+  el.style.display="grid";
+  el.style.opacity=url?"1":".45";
+  el.style.pointerEvents=url?"auto":"none";
+
+  el.setAttribute("aria-disabled",url?"false":"true");
+ });
+}
+
+/* SAVE CONTACT SETTINGS */
+$("contactForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const payload={
+  id:1,
+  whatsapp_number:$("whatsappNumber").value.trim(),
+  whatsapp_link:$("whatsappLink").value.trim(),
+  messenger_link:$("messengerLink").value.trim(),
+  phone_number:$("phoneNumber").value.trim(),
+  updated_at:new Date().toISOString()
+ };
+
+ const {error}=await db
+  .from("help_center_settings")
+  .upsert(payload,{onConflict:"id"});
+
+ if(error){
+  showError("Save contact settings",error);
+  return;
+ }
+
+ contactSettings=payload;
+
+ renderContactLinks();
+
+ toast("Contact settings updated.");
+});
+
+/* PREMIUM CONTACT ANIMATION */
+function toggleFloatingContact(force){
+ const pop=$("contactPop");
+ const btn=$("floatingContactBtn");
+
+ const open=typeof force==="boolean"
+  ?force
+  :!pop.classList.contains("show");
+
+ pop.classList.toggle("show",open);
+ btn.classList.toggle("open",open);
+
+ btn.innerHTML=open
+  ?'<i class="fa-solid fa-xmark"></i>'
+  :'<i class="fa-solid fa-headset"></i>';
+
+ btn.setAttribute("aria-expanded",String(open));
+}
+
+$("floatingContactBtn").addEventListener("click",e=>{
+ e.stopPropagation();
+
+ toggleFloatingContact();
+});
+
+$("contactPop").addEventListener("click",e=>{
+ e.stopPropagation();
+});
+
+document.addEventListener("click",()=>{
+ toggleFloatingContact(false);
+});
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  toggleFloatingContact(false);
+  toggleDrawer(false);
+ }
+});
+
+/* GLOBAL ERROR HANDLING */
+window.addEventListener("error",event=>{
+ console.error("JavaScript error:",event.error||event.message);
+});
+
+window.addEventListener("unhandledrejection",event=>{
+ console.error("Unhandled promise:",event.reason);
+
+ toast(event.reason?.message||"Something went wrong. Please refresh.");
+});
+
+/* START */
+initialize();
+</script>
+
+</body>
+</html>
