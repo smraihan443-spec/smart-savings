@@ -45,8 +45,8 @@ position:relative;z-index:1;max-width:1500px;width:100%;
 min-height:100vh;margin:auto;padding:22px 5%;
 display:flex;flex-direction:column;
 }
-header{display:flex;align-items:center;justify-content:space-between;gap:15px}
-.brand{display:flex;align-items:center;gap:12px}
+header{display:flex;align-items:center;justify-content:flex-start;gap:14px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
 .logo{
 width:54px;height:54px;border-radius:17px;
 background:linear-gradient(145deg,#d8ff54,#00c87d 65%,#007c50);
@@ -56,7 +56,7 @@ display:grid;place-items:center;box-shadow:0 8px 28px #00d88a30;flex-shrink:0;
 .brand-name{font-size:20px;font-weight:800;letter-spacing:1px;line-height:1.15}
 .brand-name span{color:var(--green)}
 .tagline{font-size:10px;color:var(--muted);margin-top:5px;letter-spacing:.5px}
-.header-actions{display:flex;align-items:center;gap:12px}
+.header-actions{display:flex;align-items:center;gap:12px;margin-left:auto}
 .language{
 display:flex;align-items:center;padding:4px;
 border:1px solid var(--line);background:var(--card);border-radius:30px;
@@ -233,6 +233,70 @@ main{padding:7px 0 10px}.intro{margin-bottom:8px}
 main{gap:100px}.visual{min-height:310px}.visual svg{max-width:490px}
 .intro h1{font-size:60px}.login-card{max-width:490px;padding:36px 40px}
 }
+
+/* SMART SAVINGS navigation drawer */
+.menu-toggle{
+width:40px;height:40px;flex:0 0 40px;border:1px solid var(--line);
+border-radius:12px;background:var(--card);display:flex;flex-direction:column;
+align-items:center;justify-content:center;gap:5px;color:var(--text);
+}
+.menu-toggle span{display:block;width:18px;height:2px;border-radius:4px;background:var(--green);transition:.25s}
+.menu-toggle:hover{border-color:var(--green);box-shadow:0 0 18px #16e69a25}
+.drawer-overlay{
+position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:50;
+opacity:0;visibility:hidden;transition:.25s;
+}
+.drawer-overlay.open{opacity:1;visibility:visible}
+.nav-drawer{
+position:fixed;z-index:51;top:0;left:0;height:100dvh;width:47vw;
+min-width:220px;max-width:390px;padding:22px 16px;
+background:var(--card);border-right:1px solid var(--line);
+box-shadow:20px 0 60px #0005;backdrop-filter:blur(22px);
+transform:translateX(-105%);transition:transform .28s ease;
+display:flex;flex-direction:column;overflow-y:auto;
+}
+.nav-drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:15px}
+.drawer-title{font-size:13px;font-weight:800;letter-spacing:.7px}
+.drawer-close{width:32px;height:32px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font-size:20px}
+.drawer-link,.support-toggle{
+width:100%;display:flex;align-items:center;gap:11px;padding:12px 11px;
+border:1px solid transparent;border-radius:12px;background:transparent;
+color:var(--text);font:600 12px inherit;text-align:left;margin:3px 0;
+}
+.drawer-link.current{
+  background:rgba(22,230,154,.10);
+  border-color:rgba(22,230,154,.38);
+  box-shadow:inset 0 0 0 1px rgba(22,230,154,.04);
+}
+.current-badge{
+  margin-left:auto;
+  flex-shrink:0;
+  color:var(--green);
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.45px;
+  white-space:nowrap;
+}
+.drawer-link:hover,.support-toggle:hover{background:#16e69a12;border-color:var(--line)}
+.drawer-link .drawer-icon,.support-toggle .drawer-icon{width:22px;text-align:center;color:var(--green);font-size:16px}
+.support-toggle{cursor:pointer}
+.support-chevron{margin-left:auto;color:var(--muted);transition:transform .2s}
+.support-toggle[aria-expanded="true"] .support-chevron{transform:rotate(180deg)}
+.support-options{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+.support-options.open{grid-template-rows:1fr}
+.support-options-inner{overflow:hidden;padding-left:13px}
+.support-options a{display:flex;align-items:center;gap:9px;padding:10px 9px;margin:2px 0;border-radius:10px;color:var(--muted);font-size:11px;font-weight:600}
+.support-options a:hover{color:var(--green);background:#16e69a10}
+.drawer-bottom{margin-top:auto;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:10px;line-height:1.6}
+body.drawer-open{overflow:hidden}
+@media(max-width:700px){
+.menu-toggle{width:35px;height:35px;flex-basis:35px;border-radius:10px}
+.nav-drawer{padding:18px 12px;width:47vw;min-width:205px}
+.drawer-title{font-size:11px}
+.drawer-link,.support-toggle{font-size:11px;padding:11px 8px}
+}
+
 </style>
 </head>
 
@@ -242,6 +306,32 @@ main{gap:100px}.visual{min-height:310px}.visual svg{max-width:490px}
 
 <div class="wrapper">
 <header>
+
+<button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="navDrawer" aria-expanded="false">
+<span></span><span></span><span></span>
+</button>
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="nav-drawer" id="navDrawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="drawer-title">SMART SAVINGS MENU</div>
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="Close menu">×</button>
+  </div>
+  <a class="drawer-link" href="admin-login.html"><span class="drawer-icon">♙</span><span data-i18n="menuAdmin">Admin Login</span></a>
+  <a class="drawer-link current" href="index.html" aria-current="page"><span class="drawer-icon">⌂</span><span data-i18n="menuMember">Member Login</span><span class="current-badge">CURRENT</span></a>
+  <a class="drawer-link" href="register.html"><span class="drawer-icon">＋</span><span data-i18n="menuRegister">Register</span></a>
+  <button class="support-toggle" id="supportToggle" type="button" aria-expanded="false">
+    <span class="drawer-icon">☏</span><span data-i18n="menuSupport">Help &amp; Support</span><span class="support-chevron">⌄</span>
+  </button>
+  <div class="support-options" id="supportOptions" aria-hidden="true">
+    <div class="support-options-inner">
+      <a href="https://wa.me/8801887205009" target="_blank" rel="noopener"><span>◉</span><span data-i18n="menuWhatsapp">WhatsApp</span></a>
+      <a href="https://m.me/sm.raihan.420" target="_blank" rel="noopener"><span>f</span><span data-i18n="menuMessenger">Facebook Messenger</span></a>
+      <a href="tel:01610672067"><span>☎</span><span data-i18n="menuCall">Direct Call</span></a>
+    </div>
+  </div>
+  <div class="drawer-bottom" data-i18n="menuFooter">SMART SAVINGS · Save Today, Prosper Tomorrow</div>
+</aside>
+
 <a href="index.html" class="brand">
 <div class="logo">
 <svg viewBox="0 0 100 100" fill="none" aria-label="SMART SAVINGS Logo">
@@ -412,6 +502,7 @@ loginBtn:"→ লগইন করুন",or:"অথবা",create:"নতুন 
 security:"আপনার তথ্যের নিরাপত্তা আমাদের অগ্রাধিকার",
 footer:"স্মার্ট সঞ্চয় ব্যবস্থাপনা",
 tagline:"আজ সঞ্চয় • আগামীতে সমৃদ্ধি",
+menuAdmin:"অ্যাডমিন লগইন",menuMember:"সদস্য লগইন",menuRegister:"রেজিস্ট্রেশন",menuSupport:"সাহায্য ও যোগাযোগ",menuWhatsapp:"হোয়াটসঅ্যাপ",menuMessenger:"ফেসবুক মেসেঞ্জার",menuCall:"সরাসরি কল",menuFooter:"SMART SAVINGS · আজ সঞ্চয়, আগামীতে সমৃদ্ধি",
 slogan:"আজ সঞ্চয় করুন • আগামীকাল এগিয়ে যান",
 secure:"নিরাপদ",secureSub:"বিশ্বস্ত ব্যবস্থাপনা",
 easy:"সহজ ব্যবস্থাপনা",easySub:"সহজ সঞ্চয় হিসাব",
@@ -438,6 +529,7 @@ loginBtn:"→ Login Now",or:"OR",create:"Create New Account",
 security:"Your information security is our priority",
 footer:"Smart Savings Management",
 tagline:"Save Today • Prosper Tomorrow",
+menuAdmin:"Admin Login",menuMember:"Member Login",menuRegister:"Register",menuSupport:"Help & Support",menuWhatsapp:"WhatsApp",menuMessenger:"Facebook Messenger",menuCall:"Direct Call",menuFooter:"SMART SAVINGS · Save Today, Prosper Tomorrow",
 slogan:"Save Today • Move Forward Tomorrow",
 secure:"Secure",secureSub:"Trusted Management",
 easy:"Easy Management",easySub:"Simple Savings Records",
@@ -662,6 +754,39 @@ await goToDashboard(data.session.user);
 }catch(error){
 console.error("Session check:",error);
 }
+})();
+
+
+// Navigation drawer and expandable Help & Support
+(function(){
+ const toggle=document.getElementById("menuToggle");
+ const drawer=document.getElementById("navDrawer");
+ const overlay=document.getElementById("drawerOverlay");
+ const close=document.getElementById("drawerClose");
+ const support=document.getElementById("supportToggle");
+ const options=document.getElementById("supportOptions");
+ if(!toggle||!drawer||!overlay||!close||!support||!options)return;
+ function openDrawer(){
+  drawer.classList.add("open");overlay.classList.add("open");
+  drawer.setAttribute("aria-hidden","false");toggle.setAttribute("aria-expanded","true");
+  document.body.classList.add("drawer-open");
+ }
+ function closeDrawer(){
+  drawer.classList.remove("open");overlay.classList.remove("open");
+  drawer.setAttribute("aria-hidden","true");toggle.setAttribute("aria-expanded","false");
+  document.body.classList.remove("drawer-open");
+ }
+ toggle.addEventListener("click",openDrawer);
+ close.addEventListener("click",closeDrawer);
+ overlay.addEventListener("click",closeDrawer);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+ support.addEventListener("click",()=>{
+  const expanded=support.getAttribute("aria-expanded")==="true";
+  support.setAttribute("aria-expanded",String(!expanded));
+  options.classList.toggle("open",!expanded);
+  options.setAttribute("aria-hidden",String(expanded));
+ });
+ drawer.querySelectorAll('a[href="admin-login.html"],a[href="index.html"],a[href="register.html"]').forEach(a=>a.addEventListener("click",closeDrawer));
 })();
 
 // Default language: English

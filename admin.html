@@ -237,7 +237,18 @@ body.light .member-link{color:#10291c}
 .admin-profile-form textarea{width:100%;resize:vertical;min-height:90px}
 .profile-save-row{gap:8px;flex-wrap:wrap}
 @media(max-width:420px){.profile-info-grid{grid-template-columns:1fr 1fr}.admin-profile-card .profile-top h2{font-size:21px}.profile-info-tile{padding:10px}.profile-info-tile small{font-size:8px}}
-
+.admin-profile-modal{display:block!important;width:min(520px,100%);max-height:88vh;overflow:auto;margin:0;padding:20px;background:linear-gradient(145deg,#103522,#071e14);border:1px solid #16e69a55;border-radius:22px;box-shadow:0 25px 80px #000a}
+.admin-profile-modal .edit-form-heading{position:sticky;top:-20px;z-index:2;padding:4px 0 12px;background:linear-gradient(145deg,#103522,#0b2b1d)}
+.admin-profile-modal .profile-photo-edit{padding:12px;border:1px solid #16e69a2b;border-radius:14px;background:#061a1266}
+.admin-profile-modal .profile-edit-avatar{width:66px;height:66px;border-radius:50%;background:#173b2a}
+.admin-profile-modal .profile-save-row{position:sticky;bottom:-20px;padding:12px 0 2px;background:linear-gradient(0deg,#092418 75%,transparent);margin-top:15px}
+.admin-profile-modal .profile-save-row button{min-width:112px}
+body.light .admin-profile-modal{background:linear-gradient(145deg,#fff,#edf7f1)}
+body.light .admin-profile-modal .edit-form-heading{background:linear-gradient(145deg,#fff,#edf7f1)}
+body.light .admin-profile-modal .profile-save-row{background:linear-gradient(0deg,#edf7f1 75%,transparent)}
+#adminProfileModal{z-index:110}
+#adminProfileModal.show{display:flex!important}
+#adminProfileModal:not(.show){display:none!important}
 </style>
 </head>
 
@@ -496,7 +507,8 @@ body.light .member-link{color:#10291c}
   </div>
   <div class="admin-bio-panel"><div class="bio-heading"><i class="fa-solid fa-quote-left"></i> ABOUT ADMINISTRATOR</div><p id="adminProfileBio">Add a short introduction about yourself from Edit Profile.</p></div>
   <div class="profile-edit-trigger"><button type="button" id="openAdminProfileEdit" class="profile-edit-small"><i class="fa-solid fa-pen-to-square"></i> Edit Profile</button></div>
-  <form id="adminProfileForm" class="admin-profile-form" style="display:none">
+  <div class="modal-bg" id="adminProfileModal" role="dialog" aria-modal="true" aria-labelledby="adminProfileModalTitle">
+   <form id="adminProfileForm" class="admin-profile-form admin-profile-modal">
    <div class="edit-form-heading"><div><h3><i class="fa-solid fa-user-pen"></i> Edit Administrator Profile</h3><p>Update your personal and contact information.</p></div><button type="button" id="closeAdminProfileEdit" class="profile-edit-close">×</button></div>
    <div class="profile-photo-edit"><img id="adminEditAvatarPreview" class="profile-edit-avatar" src="" alt="Profile preview" style="display:none"><label class="primary photo-pick-btn" for="adminPhotoInput"><i class="fa-solid fa-camera"></i> Add / Change Photo</label><input id="adminPhotoInput" type="file" accept="image/*" style="display:none"></div>
    <div class="form-grid">
@@ -506,7 +518,8 @@ body.light .member-link{color:#10291c}
     <div class="field full"><label for="adminEditBio">Bio / About Administrator</label><textarea id="adminEditBio" rows="4" maxlength="500" placeholder="Write a short professional introduction..."></textarea></div>
    </div>
    <div class="profile-save-row"><button class="secondary" type="button" id="cancelAdminProfileEdit">Cancel</button><button class="primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="saveProfile">Save Profile</span></button></div>
-  </form>
+   </form>
+  </div>
  </div>
 </section>
 
@@ -659,7 +672,7 @@ function emptyRow(cols){return `<tr><td colspan="${cols}" class="empty">${tr("no
 
 function avatarSrc(value){
 if(!value)return "";
-if(/^https?:\/\//i.test(value))return value;
+if(/^https?:\/\//i.test(value)||/^data:image\//i.test(value))return value;
 const {data}=db.storage.from("member-avatars").getPublicUrl(value);
 return data?.publicUrl||"";
 }
@@ -717,6 +730,7 @@ $('adminEditBio').value=profile.bio||'';
 if(profile.avatar_url){const photo=avatarSrc(profile.avatar_url)||profile.avatar_url;$('adminAvatarPreview').src=photo;$('adminAvatarPreview').style.display='block';$('adminAvatarFallback').style.display='none';$('adminEditAvatarPreview').src=photo;$('adminEditAvatarPreview').style.display='block'}
 await refreshAll();
 startCustomerServiceLiveUpdates();
+startMemberApprovalLiveUpdates();
 }
 
 async function refreshAll(){
@@ -724,7 +738,10 @@ if(isLoading)return;
 isLoading=true;
 try{
 const results=await Promise.all([
-db.from("profiles").select("*").order("created_at",{ascending:false}),
+// SECURITY DEFINER RPC returns ONLY members whose Supabase auth email
+// has been confirmed. It also promotes verified awaiting_email profiles
+// to pending, so admin approval starts only after email confirmation.
+db.rpc("admin_get_verified_profiles"),
 db.from("deposits").select("*").order("deposited_at",{ascending:false}),
 db.from("withdrawal_requests").select("*").order("created_at",{ascending:false}),
 db.from("withdrawals").select("*").order("created_at",{ascending:false}),
@@ -738,12 +755,18 @@ withdrawals=results[3].data||[];
 deleteRequests=results[4].data||[];
 renderAll();await loadSettings();
 if(currentPage==="customerService")await loadCustomerService();
-}catch(e){console.error(e);toast(tr("failed")+e.message,true)}
+}catch(e){
+console.error(e);
+const detail=String(e?.message||e||"");
+if(detail.includes("admin_get_verified_profiles")||detail.includes("Could not find the function")){
+toast("Email verification filter is not installed. Run the SQL setup provided with this update.",true);
+}else{toast(tr("failed")+detail,true)}
+}
 finally{isLoading=false}
 }
 
 function renderAll(){
-const memberList=members.filter(m=>m.role==="member");
+const memberList=members.filter(m=>m.role==="member"&&m.status!=="rejected"&&m.status!=="deleted");
 const active=memberList.filter(m=>m.status==="active");
 const pending=memberList.filter(m=>m.status==="pending");
 const totalDep=deposits.reduce((s,x)=>s+Number(x.amount||0),0);
@@ -770,7 +793,7 @@ const pendingDeletes=deleteRequests.filter(r=>r.status==="pending").length;
 document.getElementById("deleteMenuCount").textContent=pendingDeletes;
 document.getElementById("deletePendingLabel").textContent=pendingDeletes+" "+tr("pendingCount");
 
-document.getElementById("recentTable").innerHTML=memberList.filter(m=>m.status!=="deleted").slice(0,5).map(m=>
+document.getElementById("recentTable").innerHTML=memberList.slice(0,5).map(m=>
 `<tr><td><button class="member-link" onclick="showMemberDetails('${m.id}')">${avatarHTML(m)}<span class="member-name">${escapeHTML(m.full_name)}</span></button></td><td>${escapeHTML(m.phone)}</td><td>${statusBadge(m.status)}</td><td>${dateOnly(m.created_at)}</td></tr>`
 ).join("")||emptyRow(4);
 
@@ -784,7 +807,7 @@ renderMembers();renderApproval();renderDeposits();renderWithdrawals();renderHist
 function renderMembers(){
 const q=(document.getElementById("memberSearch").value||"").toLowerCase();
 const f=document.getElementById("memberFilter").value;
-const list=members.filter(m=>m.role==="member"&&m.status!=="deleted")
+const list=members.filter(m=>m.role==="member"&&m.status!=="deleted"&&m.status!=="rejected")
 .filter(m=>(m.full_name||"").toLowerCase().includes(q)||(m.phone||"").toLowerCase().includes(q))
 .filter(m=>f==="all"||m.status===f);
 
@@ -1166,53 +1189,72 @@ body.innerHTML=(data||[]).map(a=>
 }catch(e){body.innerHTML=`<tr><td colspan="4" class="empty">${escapeHTML(e.message)}</td></tr>`}
 }
 
-/* CHANGE PASSWORD */
+/* ADMIN PROFILE EDIT POPUP */
 let adminPhotoData=null;
 function openAdminProfileEditor(){
- $('adminProfileForm').style.display='block';$('openAdminProfileEdit').style.display='none';
- $('adminEditName').value=adminProfile?.full_name||'';$('adminEditPhone').value=adminProfile?.phone||'';
- $('adminEditEmail').value=currentAdmin?.email||'';$('adminEditBio').value=adminProfile?.bio||'';
+ const modal=$("adminProfileModal");
+ $("adminEditName").value=adminProfile?.full_name||"";
+ $("adminEditPhone").value=adminProfile?.phone||"";
+ $("adminEditEmail").value=currentAdmin?.email||"";
+ $("adminEditBio").value=adminProfile?.bio||"";
+ const existing=avatarSrc(adminProfile?.avatar_url)||adminProfile?.avatar_url||"";
+ const preview=$("adminEditAvatarPreview");
+ if(adminPhotoData){preview.src=adminPhotoData;preview.style.display="block";}
+ else if(existing){preview.src=existing;preview.style.display="block";}
+ else{preview.removeAttribute("src");preview.style.display="none";}
+ modal.classList.add("show");document.body.style.overflow="hidden";
+ setTimeout(()=>$("adminEditName").focus(),80);
 }
 function closeAdminProfileEditor(){
- $('adminProfileForm').style.display='none';$('openAdminProfileEdit').style.display='inline-flex';adminPhotoData=null;
+ $("adminProfileModal").classList.remove("show");document.body.style.overflow="";
+ adminPhotoData=null;$("adminPhotoInput").value="";
 }
-$('openAdminProfileEdit').addEventListener('click',openAdminProfileEditor);
-$('closeAdminProfileEdit').addEventListener('click',closeAdminProfileEditor);
-$('cancelAdminProfileEdit').addEventListener('click',closeAdminProfileEditor);
-$('adminPhotoInput').addEventListener('change',e=>{
+$("openAdminProfileEdit").addEventListener("click",openAdminProfileEditor);
+$("closeAdminProfileEdit").addEventListener("click",closeAdminProfileEditor);
+$("cancelAdminProfileEdit").addEventListener("click",closeAdminProfileEditor);
+$("adminProfileModal").addEventListener("click",e=>{if(e.target===$("adminProfileModal"))closeAdminProfileEditor();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("adminProfileModal").classList.contains("show"))closeAdminProfileEditor();});
+$("adminPhotoInput").addEventListener("change",e=>{
  const file=e.target.files?.[0];if(!file)return;
- if(!file.type.startsWith('image/')){toast('Please choose an image file.',true);return}
+ if(!file.type.startsWith("image/")){toast("Please choose an image file.",true);e.target.value="";return;}
+ if(file.size>5*1024*1024){toast("Please choose an image smaller than 5 MB.",true);e.target.value="";return;}
  const reader=new FileReader();reader.onload=ev=>{
   const img=new Image();img.onload=()=>{
-   const c=document.createElement('canvas');const max=480;const scale=Math.min(1,max/Math.max(img.width,img.height));
-   c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
-   c.getContext('2d').drawImage(img,0,0,c.width,c.height);adminPhotoData=c.toDataURL('image/jpeg',.78);
-   $('adminEditAvatarPreview').src=adminPhotoData;$('adminEditAvatarPreview').style.display='block';
-  };img.src=ev.target.result;
+   const c=document.createElement("canvas"),max=640,scale=Math.min(1,max/Math.max(img.width,img.height));
+   c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   adminPhotoData=c.toDataURL("image/jpeg",.82);
+   $("adminEditAvatarPreview").src=adminPhotoData;$("adminEditAvatarPreview").style.display="block";
+  };img.onerror=()=>toast("Could not read this image. Please choose another.",true);img.src=ev.target.result;
  };reader.readAsDataURL(file);
 });
-$('adminProfileForm').addEventListener('submit',async e=>{
+$("adminProfileForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const full_name=$('adminEditName').value.trim(),phone=$('adminEditPhone').value.trim(),bio=$('adminEditBio').value.trim(),newEmail=$('adminEditEmail').value.trim();
- if(!full_name){toast('Please enter admin name.',true);return}
- if(!newEmail){toast('Please enter email address.',true);return}
- const update={full_name,phone:phone||null,bio:bio||null};
- if(adminPhotoData)update.avatar_url=adminPhotoData;
- const {data,error}=await db.from('profiles').update(update).eq('id',currentAdmin.id).select('*').maybeSingle();
- if(error){toast(tr('failed')+error.message,true);return}
- adminProfile={...adminProfile,...(data||update)};
- $('adminProfileHeading').textContent=full_name;$('adminProfileAccount').textContent=full_name;
- $('adminProfilePhone').textContent=phone||'Not added';$('adminProfileBio').textContent=bio||'No bio added yet.';
- $('adminName').textContent=full_name;
- if(adminPhotoData){$('adminAvatarPreview').src=adminPhotoData;$('adminAvatarPreview').style.display='block';$('adminAvatarFallback').style.display='none'}
- let emailMessage='';
- if(newEmail!==currentAdmin.email){
-  const {error:emailError}=await db.auth.updateUser({email:newEmail});
-  if(emailError){toast('Profile saved, but email update failed: '+emailError.message,true);}
-  else{emailMessage=' Email confirmation may be required; check your new inbox.';$('adminProfileEmail').textContent=newEmail;$('adminEmail').textContent=newEmail;}
- }
- adminPhotoData=null;closeAdminProfileEditor();toast(tr('profileSaved')+emailMessage);
- await writeAudit('admin_profile_updated','profiles',currentAdmin.id,{name:full_name,phone,bio,emailChanged:newEmail!==currentAdmin.email});
+ const submit=e.submitter||$("adminProfileForm").querySelector('button[type="submit"]');
+ const full_name=$("adminEditName").value.trim(),phone=$("adminEditPhone").value.trim(),bio=$("adminEditBio").value.trim(),newEmail=$("adminEditEmail").value.trim();
+ if(!full_name){toast("Please enter admin name.",true);return;}
+ if(!newEmail){toast("Please enter email address.",true);return;}
+ const oldText=submit.innerHTML;submit.disabled=true;submit.textContent=language==="bn"?"সংরক্ষণ হচ্ছে...":"Saving...";
+ try{
+  const update={full_name,phone:phone||null,bio:bio||null};if(adminPhotoData)update.avatar_url=adminPhotoData;
+  const {data,error}=await db.from("profiles").update(update).eq("id",currentAdmin.id).select("*").maybeSingle();
+  if(error)throw error;if(!data)throw new Error("Profile was not updated. Check profiles table permissions (RLS).");
+  adminProfile={...adminProfile,...data};
+  $("adminProfileHeading").textContent=full_name;$("adminProfileAccount").textContent=full_name;
+  $("adminProfilePhone").textContent=phone||"Not added";$("adminProfileBio").textContent=bio||"No bio added yet.";
+  const adminNameLabel=$("adminName");if(adminNameLabel)adminNameLabel.textContent=full_name;
+  if(data.avatar_url){const photo=avatarSrc(data.avatar_url)||data.avatar_url;$("adminAvatarPreview").src=photo;$("adminAvatarPreview").style.display="block";$("adminAvatarFallback").style.display="none";}
+  let emailMessage="";
+  if(newEmail!==currentAdmin.email){
+   const {data:emailData,error:emailError}=await db.auth.updateUser({email:newEmail});
+   if(emailError)emailMessage=" Profile details saved, but email update failed: "+emailError.message;
+   else{emailMessage=" Email confirmation may be required; check your new inbox.";$("adminProfileEmail").textContent=newEmail;$("adminEmail").textContent=newEmail;if(emailData?.user)currentAdmin=emailData.user;}
+  }else{$("adminProfileEmail").textContent=currentAdmin.email||"—";$("adminEmail").textContent=currentAdmin.email||"—";}
+  adminPhotoData=null;closeAdminProfileEditor();
+  toast(tr("profileSaved")+emailMessage,!!emailMessage&&emailMessage.includes("failed"));
+  await writeAudit("admin_profile_updated","profiles",currentAdmin.id,{name:full_name,phone,bio,emailChanged:newEmail!==currentAdmin.email});
+ }catch(error){console.error("Admin profile save failed:",error);toast((language==="bn"?"প্রোফাইল সংরক্ষণ হয়নি: ":"Profile save failed: ")+(error.message||error),true);}
+ finally{submit.disabled=false;submit.innerHTML=oldText;}
 });
 
 document.getElementById("passwordForm").addEventListener("submit",async e=>{
@@ -1305,13 +1347,14 @@ const groups={};
 source.filter(d=>d.type==="deposit"||d.type==="withdrawal").forEach(d=>{
 const month=getDocDate(d).slice(0,7);
 if(!month)return;
-if(!groups[month])groups[month]={month,deposit:0,withdrawal:0,count:0};
+if(!groups[month])groups[month]={month,deposit:0,withdrawal:0,count:0,memberIds:new Set()};
 if(d.type==="deposit")groups[month].deposit+=Number(d.amount||0);
 if(d.type==="withdrawal")groups[month].withdrawal+=Number(d.amount||0);
+if(d.memberId)groups[month].memberIds.add(d.memberId);
 groups[month].count++;
 });
 
-return Object.values(groups).sort((a,b)=>b.month.localeCompare(a.month));
+return Object.values(groups).map(g=>({...g,memberIds:[...g.memberIds]})).sort((a,b)=>b.month.localeCompare(a.month));
 }
 
 function filteredBaseDocuments(){
@@ -1415,6 +1458,10 @@ const totalWithdrawal=monthlyData
 :records.filter(r=>r.type==="withdrawal").reduce((s,r)=>s+Number(r.amount||0),0);
 
 const totalRequest=records.filter(r=>r.type==="request").length;
+const totalRecordAmount=monthlyData?totalDeposit+totalWithdrawal:records.reduce((sum,r)=>sum+Number(r.amount||0),0);
+const uniqueMemberCount=monthlyData
+?new Set(monthlyData.flatMap(m=>m.memberIds||[])).size
+:new Set(records.map(r=>r.memberId).filter(Boolean)).size;
 const generated=new Date().toLocaleString(language==="bn"?"bn-BD":"en-GB");
 const recordCount=monthlyData?monthlyData.reduce((s,m)=>s+Number(m.count||0),0):records.length;
 
@@ -1427,7 +1474,7 @@ rows=monthlyData.map(m=>`<tr>
 <td>${money(m.withdrawal)}</td>
 <td>${money(m.deposit-m.withdrawal)}</td>
 <td>${Number(m.count||0)}</td>
-</tr>`).join("");
+</tr>`).join("")+`<tr class="grand-total-row"><td><strong>${tr("grandTotal")}</strong></td><td><strong>${money(totalDeposit)}</strong></td><td><strong>${money(totalWithdrawal)}</strong></td><td><strong>${money(totalDeposit-totalWithdrawal)}</strong></td><td><strong>${recordCount}</strong></td></tr>`;
 }else{
 rows=records.map(r=>`<tr>
 <td>${escapeHTML(r.type==="deposit"?tr("deposit"):r.type==="withdrawal"?tr("withdrawal"):tr("withdrawalRequest"))}</td>
@@ -1471,9 +1518,12 @@ body.bn{font-family:"Noto Sans Bengali",Inter,sans-serif}
 h1{color:#08794f;margin:0 0 5px;font-size:25px}
 h2{font-size:19px;margin:18px 0 8px}
 p{font-size:12px;color:#566b5e}
-.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
-.summary div{padding:12px;border:1px solid #cbd9d0;border-radius:8px;font-size:12px}
-.summary strong{display:block;font-size:15px;margin-top:6px}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0 8px}
+.summary div{padding:8px 10px;border:1px solid #d5e0d8;border-radius:7px;font-size:10px;background:#fbfdfb}
+.summary strong{display:block;font-size:12px;margin-top:4px;color:#16432d}
+.grand-total-box{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 11px;margin:8px 0 0;border:1px solid #b9d8c5;border-radius:7px;background:#f0f8f3;color:#16432d;font-weight:600;font-size:11px}
+.grand-total-box strong{font-size:13px}
+.grand-total-row td{background:#e7f5ed;font-weight:800;border-top:2px solid #08794f}
 table{width:100%;border-collapse:collapse;margin-top:15px;font-size:10px}
 th,td{border:1px solid #cbd9d0;padding:8px;text-align:left;overflow-wrap:anywhere}
 th{background:#e7f5ed;color:#16432d}
@@ -1491,7 +1541,7 @@ font-weight:700;cursor:pointer;background:#08794f;color:#fff;
 #pdfContent{background:#fff;padding:5px}
 @media(max-width:600px){
 body{padding:10px}
-.summary{grid-template-columns:repeat(2,1fr)}
+.summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 table{font-size:9px}
 th,td{padding:5px}
 .no-print button{flex:1}
@@ -1521,17 +1571,20 @@ tr{page-break-inside:avoid}
 <p>${tr("generated")}: ${escapeHTML(generated)}</p>
 <p>${tr("totalRecords")}: ${recordCount}</p>
 
+<table>
+<thead>${tableHead}</thead>
+<tbody>${rows||`<tr><td colspan="${noRows}">${tr("noDocuments")}</td></tr>`}</tbody>
+</table>
+
 <div class="summary">
  <div>${tr("totalDeposits")}<strong>${money(totalDeposit)}</strong></div>
  <div>${tr("totalWithdrawals")}<strong>${money(totalWithdrawal)}</strong></div>
  <div>${tr("availableBalance")}<strong>${money(totalDeposit-totalWithdrawal)}</strong></div>
  <div>${tr("withdrawalRequest")}<strong>${totalRequest}</strong></div>
+ <div>${language==="bn"?"মোট সদস্য":"Total Members"}<strong>${uniqueMemberCount}</strong></div>
+ <div>${language==="bn"?"রিপোর্টের মোট পরিমাণ":"Total Amount in Report"}<strong>${money(totalRecordAmount)}</strong></div>
 </div>
-
-<table>
-<thead>${tableHead}</thead>
-<tbody>${rows||`<tr><td colspan="${noRows}">${tr("noDocuments")}</td></tr>`}</tbody>
-</table>
+<div class="grand-total-box"><span>${tr("grandTotal")} · ${language==="bn"?"অন্তর্ভুক্ত সব রেকর্ড":"All Included Records"}</span><strong>${money(totalRecordAmount)}</strong></div>
 
 <div class="footer">${tr("generatedBy")} · ${new Date().getFullYear()}</div>
 </div>
@@ -1619,7 +1672,8 @@ html=`<h2>${tr("monthlySummary")}</h2>
 <p>${tr("totalDeposits")}: ${money(m.deposit)}</p>
 <p>${tr("totalWithdrawals")}: ${money(m.withdrawal)}</p>
 <p>${tr("availableBalance")}: ${money(m.deposit-m.withdrawal)}</p>
-<p>${tr("totalRecords")}: ${m.count}</p>`;
+<p>${tr("totalRecords")}: ${m.count}</p>
+<p><b>${tr("grandTotal")}:</b> ${money(Number(m.deposit||0)+Number(m.withdrawal||0))}</p>`;
 }else{
 html=`<h2>${tr("document")}</h2>
 <div class="profile-line"><span>${tr("type")}</span><strong>${escapeHTML(tr(d.type==="deposit"?"deposit":d.type==="withdrawal"?"withdrawal":"withdrawalRequest"))}</strong></div>
@@ -1706,6 +1760,17 @@ const html=reportDocumentHTML(tr("monthlyReport"),[],[row]);
 openDocumentWindow(html);
 }
 
+
+/* LIVE MEMBER APPROVAL UPDATES */
+let memberApprovalChannel=null,memberApprovalRefreshTimer=null;
+function startMemberApprovalLiveUpdates(){
+ if(memberApprovalChannel)return;
+ memberApprovalChannel=db.channel("admin-member-approval-live-"+currentAdmin.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"profiles"},()=>{
+   if(memberApprovalRefreshTimer)clearTimeout(memberApprovalRefreshTimer);
+   memberApprovalRefreshTimer=setTimeout(()=>refreshAll(),450);
+  }).subscribe();
+}
 
 /* CUSTOMER SERVICE MANAGEMENT - shared tables with member help.html */
 let csMessages=[],csAnnouncements=[],csFaqs=[],csContact={};
